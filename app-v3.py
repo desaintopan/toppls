@@ -585,7 +585,7 @@ for m_var, x_var, y_var in moderations:
     })
 mod_df = pd.DataFrame(mod_rows)
 
-tab_names = ["Kerangka Diagram", "Outer Model", "HTMT & FL", "Inner Model & Bootstrapping"]
+tab_names = ["Kerangka Diagram", "Outer Model", "HTMT & FL", "Inner Model", "Bootstrapping"]
 if mode_analisis in ("Mediasi", "Mediasi & Moderasi"):
     tab_names.append("Uji Mediasi")
 if mode_analisis in ("Moderasi", "Mediasi & Moderasi"):
@@ -617,8 +617,14 @@ with tabs[idx]:
 idx += 1
 
 with tabs[idx]:
+    st.subheader("R Square")
     st.dataframe(res["r2_df"], use_container_width=True)
+    st.subheader("Inner VIF")
     st.dataframe(res["vif_df"], use_container_width=True)
+idx += 1
+
+with tabs[idx]:
+    st.subheader("Bootstrapping Direct Effects & f²")
     st.dataframe(direct_df, use_container_width=True)
 idx += 1
 
