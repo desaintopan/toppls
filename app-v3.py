@@ -294,51 +294,96 @@ def find_mediation_chains(paths: list[tuple[str, str]], max_hops: int = 3) -> li
         dfs([start])
     return chains
 
-def draw_smartpls_diagram(constructs, paths, betas, r2_df):
+def draw_smartpls_diagram(constructs, paths, betas, r2_df, moderations=None):
+    moderations = moderations or []
     names = list(constructs.keys())
     r2_lookup = dict(zip(r2_df["Konstruk Endogen"], r2_df["R Square"])) if not r2_df.empty else {}
+
+    mod_vars = {m_var for m_var, _, _ in moderations}
     in_deg = {k: 0 for k in names}
     out_deg = {k: 0 for k in names}
     for s, d in paths:
         out_deg[s] += 1
         in_deg[d] += 1
 
-    exo = [k for k in names if in_deg[k] == 0]
-    endo = [k for k in names if out_deg[k] == 0 and in_deg[k] > 0]
-    med = [k for k in names if k not in exo and k not in endo]
-    layers = [g for g in [exo, med, endo] if g] or [names]
+    exo = [k for k in names if in_deg[k] == 0 and k not in mod_vars]
+    endo = [k for k in names if out_deg[k] == 0 and in_deg[k] > 0 and k not in mod_vars]
+    med = [k for k in names if k not in exo and k not in endo and k not in mod_vars]
+    mods = [k for k in names if k in mod_vars]
 
     max_ind = max((len(v) for v in constructs.values()), default=1)
-    fig, ax = plt.subplots(figsize=(13, max(7.5, 0.9 * max_ind)))
-    ax.set_xlim(0, 100)
-    ax.set_ylim(0, 100)
+    fig, ax = plt.subplots(figsize=(15, max(9.5, 0.5 * max_ind + 6.5)))
+    ax.set_xlim(-15, 115)
+    ax.set_ylim(-15, 125)
     ax.axis("off")
 
     positions = {}
-    n_layers = len(layers)
-    for li, grp in enumerate(layers):
-        x = 20 if n_layers == 1 else 20 + li * (60 / (n_layers - 1))
-        ys = np.linspace(80, 20, len(grp)) if len(grp) > 1 else [50]
-        for name, y in zip(grp, ys):
-            positions[name] = (x, float(y))
+
+    left_grp = exo or [names[0]]
+    right_grp = endo or ([names[-1]] if len(names) > 1 else [])
+    for name, y in zip(left_grp, np.linspace(68, 28, len(left_grp)) if len(left_grp) > 1 else [42.0]):
+        positions[name] = (18.0, float(y))
+    for name, y in zip(right_grp, np.linspace(68, 28, len(right_grp)) if len(right_grp) > 1 else [42.0]):
+        if name not in positions:
+            positions[name] = (84.0, float(y))
+
+    if med:
+        for name, x in zip(med, np.linspace(40, 62, len(med))):
+            if name not in positions:
+                positions[name] = (float(x), 24.0)
+
+    if mods:
+        for name, x in zip(mods, np.linspace(42, 62, len(mods))):
+            if name not in positions:
+                positions[name] = (float(x), 88.0)
+
+    for name in names:
+        if name not in positions:
+            positions[name] = (50.0, 50.0)
 
     for name, inds in constructs.items():
         cx, cy = positions[name]
         m = len(inds)
-        spread = min(32.0, max(10.0, m * 2.6))
-        y_vals = np.linspace(cy + spread / 2, cy - spread / 2, m) if m > 1 else [cy]
-        side = -1 if cx > 65 else 1
-        for ind, iy in zip(inds, y_vals):
-            ix = cx + side * 14.0
-            ax.annotate("", xy=(ix + (3.6 if side < 0 else -3.6), iy), xytext=(cx + side * 4.5, cy),
-                        arrowprops=dict(arrowstyle="-|>", color="#222222", lw=1.0))
-            box = mpatches.FancyBboxPatch((ix - 4.0, iy - 1.3), 8.0, 2.6,
-                                          boxstyle="round,pad=0.1,rounding_size=0.25",
-                                          facecolor="#FFF200", edgecolor="#C9B700", lw=0.8)
-            ax.add_patch(box)
-            ax.text(ix, iy, f"{ind} ORD", ha="center", va="center", fontsize=6.5, fontweight="bold", color="#111111")
+        if name in mods:
+            xs = np.linspace(cx - 14, cx + 14, m) if m > 1 else [cx]
+            iy = min(114.0, cy + 18.0)
+            for ind, ix in zip(inds, xs):
+                ax.annotate("", xy=(ix, iy - 2.2), xytext=(cx, cy + 5.0),
+                            arrowprops=dict(arrowstyle="-|>", color="#334155", lw=0.9))
+                box = mpatches.FancyBboxPatch((ix - 4.6, iy - 1.8), 9.2, 3.6,
+                                              boxstyle="round,pad=0.15,rounding_size=0.4",
+                                              facecolor="#FFF200", edgecolor="#B8A600", lw=0.8, zorder=4)
+                ax.add_patch(box)
+                ax.text(ix, iy, f"{ind} ORD", ha="center", va="center", fontsize=6.4, fontweight="bold", zorder=5)
+        elif name in med:
+            xs = np.linspace(cx - 12, cx + 12, m) if m > 1 else [cx]
+            iy = max(-6.0, cy - 17.0)
+            for ind, ix in zip(inds, xs):
+                ax.annotate("", xy=(ix, iy + 2.2), xytext=(cx, cy - 5.0),
+                            arrowprops=dict(arrowstyle="-|>", color="#334155", lw=0.9))
+                box = mpatches.FancyBboxPatch((ix - 4.6, iy - 1.8), 9.2, 3.6,
+                                              boxstyle="round,pad=0.15,rounding_size=0.4",
+                                              facecolor="#FFF200", edgecolor="#B8A600", lw=0.8, zorder=4)
+                ax.add_patch(box)
+                ax.text(ix, iy, f"{ind} ORD", ha="center", va="center", fontsize=6.4, fontweight="bold", zorder=5)
+        else:
+            side = -1 if cx <= 50 else 1
+            spread = min(40.0, max(12.0, m * 4.2))
+            ys = np.linspace(cy + spread / 2, cy - spread / 2, m) if m > 1 else [cy]
+            for ind, iy in zip(inds, ys):
+                ix = cx + side * 19.0
+                ax.annotate("", xy=(ix - side * 4.8, iy), xytext=(cx + side * 5.0, cy),
+                            arrowprops=dict(arrowstyle="-|>", color="#334155", lw=0.9))
+                box = mpatches.FancyBboxPatch((ix - 4.8, iy - 1.8), 9.6, 3.6,
+                                              boxstyle="round,pad=0.15,rounding_size=0.4",
+                                              facecolor="#FFF200", edgecolor="#B8A600", lw=0.8, zorder=4)
+                ax.add_patch(box)
+                ax.text(ix, iy, f"{ind} ORD", ha="center", va="center", fontsize=6.4, fontweight="bold", zorder=5)
 
+    edge_midpoints = {}
     for src, dst in paths:
+        if src not in positions or dst not in positions:
+            continue
         sx, sy = positions[src]
         dx, dy = positions[dst]
         vec = np.array([dx - sx, dy - sy], dtype=float)
@@ -346,20 +391,34 @@ def draw_smartpls_diagram(constructs, paths, betas, r2_df):
         if dist < 1e-6:
             continue
         unit = vec / dist
-        start = (sx + unit[0] * 4.8, sy + unit[1] * 4.8)
-        end = (dx - unit[0] * 4.8, dy - unit[1] * 4.8)
-        ax.annotate("", xy=end, xytext=start, arrowprops=dict(arrowstyle="-|>", color="#111111", lw=1.8, mutation_scale=13))
+        perp = np.array([-unit[1], unit[0]])
+        start = (sx + unit[0] * 5.4, sy + unit[1] * 5.4)
+        end = (dx - unit[0] * 5.4, dy - unit[1] * 5.4)
+        ax.annotate("", xy=end, xytext=start,
+                    arrowprops=dict(arrowstyle="-|>", color="#0F172A", lw=2.0, mutation_scale=14), zorder=2)
+        mx, my = (start[0] + end[0]) / 2, (start[1] + end[1]) / 2
+        edge_midpoints[(src, dst)] = (mx, my)
         if (src, dst) in betas:
-            mx, my = (start[0] + end[0]) / 2, (start[1] + end[1]) / 2
-            ax.text(mx, my + 2.5, f"β={betas[(src, dst)]:.2f}", ha="center", va="center", fontsize=8, fontweight="bold",
-                    bbox=dict(boxstyle="round,pad=0.15", facecolor="white", edgecolor="#CBD5E1"))
+            offset_dir = -1.0 if (src in left_grp and dst in right_grp and mods) else 1.0
+            lx, ly = mx + perp[0] * 4.5 * offset_dir, my + perp[1] * 4.5 * offset_dir
+            ax.text(lx, ly, f"β={betas[(src, dst)]:.2f}", ha="center", va="center", fontsize=8.5, fontweight="bold",
+                    bbox=dict(boxstyle="round,pad=0.2", facecolor="white", edgecolor="#94A3B8"), zorder=6)
+
+    for m_var, x_var, y_var in moderations:
+        if m_var in positions and (x_var, y_var) in edge_midpoints:
+            mx_s, my_s = positions[m_var]
+            tx, ty = edge_midpoints[(x_var, y_var)]
+            ax.annotate("", xy=(tx, ty), xytext=(mx_s, my_s - 5.2),
+                        arrowprops=dict(arrowstyle="-|>", color="#DC2626", lw=1.8, ls="--"), zorder=5)
 
     for name in names:
         cx, cy = positions[name]
-        ax.add_patch(mpatches.Circle((cx, cy), radius=4.6, facecolor="#1D9BF0", edgecolor="#0B6FB5", lw=1.5, zorder=4))
-        ax.text(cx, cy, "ORD", ha="center", va="center", fontsize=7.5, fontweight="bold", color="#0F172A", zorder=5)
+        ax.add_patch(mpatches.Circle((cx, cy), radius=5.0, facecolor="#1D9BF0", edgecolor="#0B6FB5", lw=1.6, zorder=5))
+        ax.text(cx, cy, "ORD", ha="center", va="center", fontsize=8, fontweight="bold", color="#0F172A", zorder=6)
         r2_txt = f" (R²={r2_lookup[name]:.2f})" if name in r2_lookup else ""
-        ax.text(cx, cy - 6.8, f"{name}{r2_txt}", ha="center", va="top", fontsize=8.5, fontweight="bold", color="#111111", zorder=5)
+        label_y = cy + 6.8 if name in mods else cy - 7.5
+        va_align = "bottom" if name in mods else "top"
+        ax.text(cx, label_y, f"{name}{r2_txt}", ha="center", va=va_align, fontsize=9, fontweight="bold", color="#0F172A", zorder=6)
 
     plt.tight_layout()
     return fig
@@ -536,8 +595,8 @@ tabs = st.tabs(tab_names)
 idx = 0
 
 with tabs[idx]:
-    fig = draw_smartpls_diagram(constructs, paths, res["betas"], res["r2_df"])
-    st.pyplot(fig, width="stretch")
+    fig = draw_smartpls_diagram(constructs, paths, res["betas"], res["r2_df"], moderations)
+    st.pyplot(fig, use_container_width=True)
     png_buf, svg_buf = io.BytesIO(), io.BytesIO()
     fig.savefig(png_buf, format="png", dpi=220, bbox_inches="tight")
     fig.savefig(svg_buf, format="svg", bbox_inches="tight")
@@ -548,19 +607,19 @@ with tabs[idx]:
 idx += 1
 
 with tabs[idx]:
-    st.dataframe(res["outer_df"], width="stretch")
-    st.dataframe(res["rel_df"], width="stretch")
+    st.dataframe(res["outer_df"], use_container_width=True)
+    st.dataframe(res["rel_df"], use_container_width=True)
 idx += 1
 
 with tabs[idx]:
-    st.dataframe(res["htmt_df"], width="stretch")
-    st.dataframe(res["fl_df"], width="stretch")
+    st.dataframe(res["htmt_df"], use_container_width=True)
+    st.dataframe(res["fl_df"], use_container_width=True)
 idx += 1
 
 with tabs[idx]:
-    st.dataframe(res["r2_df"], width="stretch")
-    st.dataframe(res["vif_df"], width="stretch")
-    st.dataframe(direct_df, width="stretch")
+    st.dataframe(res["r2_df"], use_container_width=True)
+    st.dataframe(res["vif_df"], use_container_width=True)
+    st.dataframe(direct_df, use_container_width=True)
 idx += 1
 
 if mode_analisis in ("Mediasi", "Mediasi & Moderasi"):
@@ -568,7 +627,7 @@ if mode_analisis in ("Mediasi", "Mediasi & Moderasi"):
         if med_df.empty:
             st.warning("Tidak ada rantai mediasi (minimal 3 simpul, misal `X1 -> M -> Y`).")
         else:
-            st.dataframe(med_df, width="stretch")
+            st.dataframe(med_df, use_container_width=True)
     idx += 1
 
 if mode_analisis in ("Moderasi", "Mediasi & Moderasi"):
@@ -576,7 +635,7 @@ if mode_analisis in ("Moderasi", "Mediasi & Moderasi"):
         if mod_df.empty:
             st.warning("Isi kolom Moderasi dengan format `Z * X -> Y`.")
         else:
-            st.dataframe(mod_df, width="stretch")
+            st.dataframe(mod_df, use_container_width=True)
 
 out_buf = io.BytesIO()
 with pd.ExcelWriter(out_buf, engine="openpyxl") as writer:
