@@ -64,21 +64,6 @@ st.markdown(
             0 14px 26px -10px rgba(249, 115, 22, 0.38),
             inset 0 1px 0 rgba(255, 255, 255, 0.45);
     }
-    .topsem-badge-3d {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        background: rgba(255, 255, 255, 0.16);
-        backdrop-filter: blur(10px);
-        border: 1px solid rgba(255, 255, 255, 0.3);
-        border-radius: 999px;
-        padding: 5px 12px;
-        font-size: 0.76rem;
-        font-weight: 700;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-        margin-bottom: 10px;
-    }
     .topsem-kpi-grid {
         perspective: 900px;
     }
@@ -195,10 +180,9 @@ st.markdown(
     """
     <div class="topsem-hero-3d">
         <div class="topsem-hero-inner">
-            <div class="topsem-badge-3d">PLS-SEM 3D Studio • Hair et al. (2017/2024)</div>
             <h1 style="margin:0;font-size:2.1rem;font-weight:800;letter-spacing:-0.02em;color:#FFFFFF;">TopSEM</h1>
-            <p style="margin:6px 0 0;font-size:0.98rem;color:rgba(255,255,255,0.92);">
-                PLS-SEM Analysis for Your Research • Outer Model, Inner Model, Q², Bootstrapping, Mediasi, Moderasi &amp; Simple Slope
+            <p style="margin:10px 0 0;font-size:0.95rem;line-height:1.65;color:rgba(255,255,255,0.95);">
+                TopSEM adalah platform analisis data penelitian berbasis PLS-SEM (Partial Least Squares Structural Equation Modeling) yang dikembangkan dengan mengacu pada landasan metodologis dan kriteria evaluasi PLS-SEM sebagaimana dijelaskan oleh Hair et al. (2022) serta Hair et al. (2019). Platform ini membantu peneliti, mahasiswa, dan akademisi mengolah data, mengevaluasi model pengukuran (outer model), menguji model struktural (inner model), serta menganalisis hubungan antarvariabel melalui pengujian hipotesis, mediasi dan moderasi secara praktis, sistematis, dan efisien.
             </p>
         </div>
     </div>
