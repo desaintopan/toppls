@@ -1,5 +1,6 @@
 import io
 import itertools
+import re
 import numpy as np
 import pandas as pd
 import streamlit as st
@@ -27,6 +28,18 @@ def clean_numeric_indicators(df: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]
         candidates = [c for c in df.columns if pd.api.types.is_numeric_dtype(df[c])]
     clean_df = df[candidates].apply(pd.to_numeric, errors="coerce").dropna().copy()
     return clean_df, candidates
+
+def auto_group_constructs(cols: list[str]) -> str:
+    groups: dict[str, list[str]] = {}
+    order: list[str] = []
+    for c in cols:
+        m = re.match(r"^([A-Za-z]+\d*)", str(c).strip())
+        key = m.group(1).upper() if m else str(c).strip()
+        if key not in groups:
+            groups[key] = []
+            order.append(key)
+        groups[key].append(c)
+    return "\n".join(f"{k}: {', '.join(groups[k])}" for k in order)
 
 def parse_constructs(text: str, available_cols: list[str]) -> dict[str, list[str]]:
     constructs = {}
@@ -376,11 +389,7 @@ st.success(f"Data terbaca: **{len(df_num)} baris** × **{len(num_cols)} indikato
 
 col_a, col_b, col_c = st.columns(3)
 with col_a:
-    sample_c = "\n".join([
-        f"X1: {', '.join(num_cols[:min(3, len(num_cols))])}",
-        f"M: {', '.join(num_cols[min(3, len(num_cols)):min(6, len(num_cols))])}" if len(num_cols) > 3 else "M: ",
-        f"Y: {', '.join(num_cols[min(6, len(num_cols)):])}" if len(num_cols) > 6 else f"Y: {num_cols[-1]}",
-    ])
+    sample_c = auto_group_constructs(num_cols)
     construct_text = st.text_area("Definisi Konstruk (NAMA: ind1, ind2)", value=sample_c, height=140)
 with col_b:
     path_text = st.text_area("Jalur Struktural (A -> B)", value="X1 -> M\nM -> Y\nX1 -> Y", height=140)
