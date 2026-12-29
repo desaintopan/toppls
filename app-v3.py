@@ -385,4 +385,315 @@ def draw_smartpls_diagram(constructs, paths, betas, r2_df, moderations=None):
             iy = min(114.0, cy + 18.0)
             for ind, ix in zip(inds, xs):
                 ax.annotate("", xy=(ix, iy - 2.2), xytext=(cx, cy + 5.0), arrowprops=dict(arrowstyle="-|>", color="#334155", lw=0.9))
-                ax.add_patch(mpatches.FancyBboxPatch((ix - 4.6, iy - 1.8), 9.2, 3.6, boxstyle="round,pad=0.15,rounding_size=0.4", facecolor="#FFF200", edgecolor="#B
+                ax.add_patch(mpatches.FancyBboxPatch((ix - 4.6, iy - 1.8), 9.2, 3.6, boxstyle="round,pad=0.15,rounding_size=0.4", facecolor="#FFF200", edgecolor="#B8A600", lw=0.8, zorder=4))
+                ax.text(ix, iy, f"{ind} ORD", ha="center", va="center", fontsize=6.4, fontweight="bold", zorder=5)
+        elif name in med:
+            xs = np.linspace(cx - 12, cx + 12, m) if m > 1 else [cx]
+            iy = max(-6.0, cy - 17.0)
+            for ind, ix in zip(inds, xs):
+                ax.annotate("", xy=(ix, iy + 2.2), xytext=(cx, cy - 5.0), arrowprops=dict(arrowstyle="-|>", color="#334155", lw=0.9))
+                ax.add_patch(mpatches.FancyBboxPatch((ix - 4.6, iy - 1.8), 9.2, 3.6, boxstyle="round,pad=0.15,rounding_size=0.4", facecolor="#FFF200", edgecolor="#B8A600", lw=0.8, zorder=4))
+                ax.text(ix, iy, f"{ind} ORD", ha="center", va="center", fontsize=6.4, fontweight="bold", zorder=5)
+        else:
+            side = -1 if cx <= 50 else 1
+            spread = min(40.0, max(12.0, m * 4.2))
+            ys = np.linspace(cy + spread / 2, cy - spread / 2, m) if m > 1 else [cy]
+            for ind, iy in zip(inds, ys):
+                ix = cx + side * 19.0
+                ax.annotate("", xy=(ix - side * 4.8, iy), xytext=(cx + side * 5.0, cy), arrowprops=dict(arrowstyle="-|>", color="#334155", lw=0.9))
+                ax.add_patch(mpatches.FancyBboxPatch((ix - 4.8, iy - 1.8), 9.6, 3.6, boxstyle="round,pad=0.15,rounding_size=0.4", facecolor="#FFF200", edgecolor="#B8A600", lw=0.8, zorder=4))
+                ax.text(ix, iy, f"{ind} ORD", ha="center", va="center", fontsize=6.4, fontweight="bold", zorder=5)
+
+    edge_midpoints = {}
+    for src, dst in paths:
+        sx, sy = positions[src]
+        dx, dy = positions[dst]
+        vec = np.array([dx - sx, dy - sy], dtype=float)
+        dist = np.linalg.norm(vec)
+        if dist < 1e-6:
+            continue
+        unit = vec / dist
+        perp = np.array([-unit[1], unit[0]])
+        start = (sx + unit[0] * 5.4, sy + unit[1] * 5.4)
+        end = (dx - unit[0] * 5.4, dy - unit[1] * 5.4)
+        ax.annotate("", xy=end, xytext=start, arrowprops=dict(arrowstyle="-|>", color="#0F172A", lw=2.0, mutation_scale=14), zorder=2)
+        mx, my = (start[0] + end[0]) / 2, (start[1] + end[1]) / 2
+        edge_midpoints[(src, dst)] = (mx, my)
+        if (src, dst) in betas:
+            offset_dir = -1.0 if (src in left_grp and dst in right_grp and mods) else 1.0
+            lx, ly = mx + perp[0] * 4.5 * offset_dir, my + perp[1] * 4.5 * offset_dir
+            ax.text(lx, ly, f"β={betas[(src, dst)]:.2f}", ha="center", va="center", fontsize=8.5, fontweight="bold",
+                    bbox=dict(boxstyle="round,pad=0.2", facecolor="white", edgecolor="#94A3B8"), zorder=6)
+
+    for m_var, x_var, y_var in moderations:
+        if m_var in positions and (x_var, y_var) in edge_midpoints:
+            mx_s, my_s = positions[m_var]
+            tx, ty = edge_midpoints[(x_var, y_var)]
+            ax.annotate("", xy=(tx, ty), xytext=(mx_s, my_s - 5.2), arrowprops=dict(arrowstyle="-|>", color="#DC2626", lw=1.8, ls="--"), zorder=5)
+
+    for name in names:
+        cx, cy = positions[name]
+        ax.add_patch(mpatches.Circle((cx, cy), radius=5.0, facecolor="#1D9BF0", edgecolor="#0B6FB5", lw=1.6, zorder=5))
+        ax.text(cx, cy, "ORD", ha="center", va="center", fontsize=8, fontweight="bold", color="#0F172A", zorder=6)
+        r2_txt = f" (R²={r2_lookup[name]:.2f})" if name in r2_lookup else ""
+        label_y = cy + 6.8 if name in mods else cy - 7.5
+        va_align = "bottom" if name in mods else "top"
+        ax.text(cx, label_y, f"{name}{r2_txt}", ha="center", va=va_align, fontsize=9, fontweight="bold", color="#0F172A", zorder=6)
+
+    plt.tight_layout()
+    return fig
+
+with st.sidebar:
+    if isinstance(logo_img, Image.Image):
+        st.image(logo_img, use_container_width=True)
+    st.header("⚙️ Pengaturan Analisis")
+    mode_analisis = st.radio("0. Mode Analisis (Wajib)", ["Mediasi", "Moderasi", "Mediasi & Moderasi"], index=0)
+    uploaded = st.file_uploader("1. Unggah Excel / CSV", type=["xlsx", "xls", "csv"])
+    n_boot = st.slider("2. Jumlah subsampel", 200, 5000, 1000, 100)
+    tail_mode = st.radio("Jenis uji hipotesis", ["Two-tailed (2 arah)", "One-tailed (1 arah)"], index=0)
+    seed = st.number_input("Random seed", 1, 999999, 42)
+
+if uploaded is None:
+    st.info("Unggah file `.xlsx`, `.xls`, atau `.csv` di panel kiri untuk memulai.")
+    st.stop()
+
+df = pd.read_csv(uploaded) if uploaded.name.lower().endswith(".csv") else pd.read_excel(uploaded)
+df_num, num_cols = clean_numeric_indicators(df)
+if len(num_cols) < 2 or len(df_num) < 5:
+    st.error("Minimal 2 indikator numerik dan 5 baris valid.")
+    st.stop()
+
+st.success(f"Data terbaca: **{len(df_num)} baris** × **{len(num_cols)} indikator** • Mode: **{mode_analisis}**")
+
+c1, c2, c3 = st.columns(3)
+with c1:
+    construct_text = st.text_area("Definisi Konstruk (NAMA: ind1, ind2)", value=auto_group_constructs(num_cols), height=140)
+with c2:
+    path_text = st.text_area("Jalur Struktural (A -> B)", value="X1 -> M\nM -> Y\nX1 -> Y", height=140)
+with c3:
+    mod_text = st.text_area("Moderasi (Z * X -> Y)", value="" if mode_analisis == "Mediasi" else "M * X1 -> Y",
+                           height=140, disabled=(mode_analisis == "Mediasi"))
+
+if not st.button("🚀 Jalankan TopSEM", type="primary"):
+    st.stop()
+
+constructs = parse_constructs(construct_text, num_cols)
+paths = parse_paths(path_text, list(constructs.keys()))
+moderations = [] if mode_analisis == "Mediasi" else parse_moderations(mod_text, list(constructs.keys()))
+if len(constructs) < 2 or not paths:
+    st.error("Minimal 2 konstruk valid dan 1 jalur struktural `A -> B` wajib diisi.")
+    st.stop()
+
+res = pls_outer_inner(df_num, constructs, paths)
+chains = find_mediation_chains(paths, max_hops=3)
+
+rng = np.random.default_rng(int(seed))
+n_obs = len(df_num)
+boot_betas = {p: [] for p in paths}
+boot_med = {tuple(ch): [] for ch in chains}
+boot_mod = {m: [] for m in moderations}
+
+for _ in range(int(n_boot)):
+    idx = rng.integers(0, n_obs, size=n_obs)
+    b_res = pls_outer_inner(df_num.iloc[idx], constructs, paths, max_iter=120, tol=1e-5)
+    for p in paths:
+        if p in b_res["betas"]:
+            boot_betas[p].append(b_res["betas"][p])
+    for ch in chains:
+        val, ok = 1.0, True
+        for h in range(len(ch) - 1):
+            key = (ch[h], ch[h + 1])
+            if key not in b_res["betas"]:
+                ok = False
+                break
+            val *= b_res["betas"][key]
+        if ok:
+            boot_med[tuple(ch)].append(val)
+    for m_var, x_var, y_var in moderations:
+        s_m, s_x, s_y = b_res["scores"][m_var].ravel(), b_res["scores"][x_var].ravel(), b_res["scores"][y_var].ravel()
+        coef_m = np.linalg.lstsq(np.column_stack([np.ones(n_obs), s_x, s_m, s_m * s_x]), s_y, rcond=None)[0]
+        boot_mod[(m_var, x_var, y_var)].append(float(coef_m[3]))
+
+def summarize_boot(orig_val, samples):
+    arr = np.asarray(samples, dtype=float)
+    arr = arr[np.isfinite(arr)]
+    if len(arr) == 0:
+        return 0.0, 0.0, 1.0, 0.0, 0.0, "Tidak tersedia"
+    se = float(np.std(arr, ddof=1)) if len(arr) > 1 else 0.0
+    t_val = float(orig_val / se) if se > 1e-12 else 0.0
+    p_val = float(2 * (1 - stats.t.cdf(abs(t_val), df=max(n_obs - 1, 1)))) if tail_mode.startswith("Two-tailed") else float(1 - stats.t.cdf(t_val, df=max(n_obs - 1, 1)))
+    ci_l, ci_h = np.percentile(arr, [2.5, 97.5])
+    return se, t_val, p_val, float(ci_l), float(ci_h), ("Signifikan" if p_val < 0.05 else "Tidak Signifikan")
+
+direct_df = pd.DataFrame([
+    {
+        "Jalur": f"{s} -> {d}",
+        "Original Sample": round(res["betas"].get((s, d), 0.0), 4),
+        "STDEV": round(summarize_boot(res["betas"].get((s, d), 0.0), boot_betas[(s, d)])[0], 4),
+        "T-Stat": round(summarize_boot(res["betas"].get((s, d), 0.0), boot_betas[(s, d)])[1], 4),
+        "P-Value": round(summarize_boot(res["betas"].get((s, d), 0.0), boot_betas[(s, d)])[2], 4),
+        "CI 2.5%": round(summarize_boot(res["betas"].get((s, d), 0.0), boot_betas[(s, d)])[3], 4),
+        "CI 97.5%": round(summarize_boot(res["betas"].get((s, d), 0.0), boot_betas[(s, d)])[4], 4),
+        "Keputusan": summarize_boot(res["betas"].get((s, d), 0.0), boot_betas[(s, d)])[5],
+    }
+    for s, d in paths
+])
+
+med_rows = []
+for ch in chains:
+    ind_eff = 1.0
+    for h in range(len(ch) - 1):
+        ind_eff *= res["betas"].get((ch[h], ch[h + 1]), 0.0)
+    se, t_val, p_val, ci_l, ci_h, status = summarize_boot(ind_eff, boot_med[tuple(ch)])
+    d_key = (ch[0], ch[-1])
+    d_beta = res["betas"].get(d_key)
+    d_sig = False
+    if d_beta is not None:
+        d_sig = summarize_boot(d_beta, boot_betas.get(d_key, []))[2] < 0.05
+    m_sig = p_val < 0.05
+    tipologi = "Partial Mediation" if (m_sig and d_sig) else ("Full Mediation" if m_sig else "No Mediation")
+    med_rows.append({
+        "Jenis Efek": "Specific Indirect Effect" if len(ch) == 3 else "Multi-Hop Indirect Effect",
+        "Jalur": " -> ".join(ch),
+        "Direct (c')": "N/A" if d_beta is None else round(d_beta, 4),
+        "Indirect Effect": round(ind_eff, 4),
+        "STDEV": round(se, 4),
+        "T-Stat": round(t_val, 4),
+        "P-Value": round(p_val, 4),
+        "CI 2.5%": round(ci_l, 4),
+        "CI 97.5%": round(ci_h, 4),
+        "Keputusan": status,
+        "Tipologi": tipologi,
+    })
+med_df = pd.DataFrame(med_rows)
+
+mod_rows = []
+for m_var, x_var, y_var in moderations:
+    s_m, s_x, s_y = res["scores"][m_var].ravel(), res["scores"][x_var].ravel(), res["scores"][y_var].ravel()
+    X_base = np.column_stack([np.ones(n_obs), s_x, s_m])
+    X_full = np.column_stack([np.ones(n_obs), s_x, s_m, s_m * s_x])
+    c_base = np.linalg.lstsq(X_base, s_y, rcond=None)[0]
+    c_full = np.linalg.lstsq(X_full, s_y, rcond=None)[0]
+    ss_tot = max(float(np.sum((s_y - np.mean(s_y)) ** 2)), 1e-9)
+    r2_base = 1.0 - float(np.sum((s_y - X_base @ c_base) ** 2)) / ss_tot
+    r2_full = 1.0 - float(np.sum((s_y - X_full @ c_full) ** 2)) / ss_tot
+    f2_mod = (r2_full - r2_base) / max(1.0 - r2_full, 1e-6)
+    beta_inter = float(c_full[3])
+    se, t_val, p_val, ci_l, ci_h, status = summarize_boot(beta_inter, boot_mod[(m_var, x_var, y_var)])
+    mod_rows.append({
+        "Efek Moderasi": f"{m_var} * {x_var} -> {y_var}",
+        "Moderation Effect": round(beta_inter, 4),
+        "STDEV": round(se, 4),
+        "T-Stat": round(t_val, 4),
+        "P-Value": round(p_val, 4),
+        "CI 2.5%": round(ci_l, 4),
+        "CI 97.5%": round(ci_h, 4),
+        "R² Awal": round(float(r2_base), 4),
+        "R² + Moderasi": round(float(r2_full), 4),
+        "f² Moderasi": round(float(f2_mod), 4),
+        "Keputusan": status,
+    })
+mod_df = pd.DataFrame(mod_rows)
+
+tab_names = ["Kerangka Diagram", "Outer Model", "Inner Model", "Bootstrapping"]
+if mode_analisis in ("Mediasi", "Mediasi & Moderasi"):
+    tab_names.append("Mediasi")
+if mode_analisis in ("Moderasi", "Mediasi & Moderasi"):
+    tab_names.append("Moderasi & Simple Slope")
+tab_names.append("Draf Laporan")
+
+tabs = st.tabs(tab_names)
+i = 0
+
+with tabs[i]:
+    fig = draw_smartpls_diagram(constructs, paths, res["betas"], res["r2_df"], moderations)
+    st.pyplot(fig, use_container_width=True)
+    png_buf, svg_buf = io.BytesIO(), io.BytesIO()
+    fig.savefig(png_buf, format="png", dpi=220, bbox_inches="tight")
+    fig.savefig(svg_buf, format="svg", bbox_inches="tight")
+    plt.close(fig)
+    d1, d2 = st.columns(2)
+    d1.download_button("⬇️ PNG", png_buf.getvalue(), "topsem_kerangka.png", "image/png")
+    d2.download_button("⬇️ SVG", svg_buf.getvalue(), "topsem_kerangka.svg", "image/svg+xml")
+i += 1
+
+with tabs[i]:
+    st.subheader("Outer Loading")
+    st.dataframe(res["outer_df"], use_container_width=True)
+    st.subheader("Cronbach's Alpha, Composite Reliability & AVE")
+    st.dataframe(res["rel_df"], use_container_width=True)
+    st.subheader("HTMT")
+    st.dataframe(res["htmt_df"], use_container_width=True)
+    st.subheader("Fornell-Larcker Criterion (diagonal = √AVE)")
+    st.dataframe(res["fl_df"], use_container_width=True)
+    st.subheader("Cross Loading")
+    st.dataframe(res["cross_df"], use_container_width=True)
+i += 1
+
+with tabs[i]:
+    st.subheader("Inner VIF")
+    st.dataframe(res["vif_df"], use_container_width=True)
+    st.subheader("R² & Adjusted R²")
+    st.dataframe(res["r2_df"], use_container_width=True)
+    st.subheader("Effect Size (f²)")
+    st.dataframe(res["f2_df"], use_container_width=True)
+    st.subheader("Q² (Blindfolding / Leave-One-Out)")
+    st.dataframe(res["q2_df"], use_container_width=True)
+i += 1
+
+with tabs[i]:
+    st.subheader("Path Coefficient & Bootstrapping")
+    st.dataframe(direct_df, use_container_width=True)
+i += 1
+
+if mode_analisis in ("Mediasi", "Mediasi & Moderasi"):
+    with tabs[i]:
+        if med_df.empty:
+            st.warning("Tidak ada jalur mediasi (minimal 3 simpul, misal `X1 -> M -> Y`).")
+        else:
+            st.dataframe(med_df, use_container_width=True)
+    i += 1
+
+if mode_analisis in ("Moderasi", "Mediasi & Moderasi"):
+    with tabs[i]:
+        if mod_df.empty:
+            st.warning("Isi kolom Moderasi dengan format `Z * X -> Y`.")
+        else:
+            st.dataframe(mod_df, use_container_width=True)
+            for m_var, x_var, y_var in moderations:
+                s_fig = draw_simple_slope(res["scores"][x_var].ravel(), res["scores"][m_var].ravel(), res["scores"][y_var].ravel(), x_var, m_var, y_var)
+                st.pyplot(s_fig, use_container_width=True)
+                plt.close(s_fig)
+    i += 1
+
+with tabs[i]:
+    htmt_ok = (res["htmt_df"].to_numpy(dtype=float) - np.eye(len(constructs)) < 0.90).all()
+    vif_ok = (res["vif_df"]["Inner VIF"] < 5.0).all() if not res["vif_df"].empty else True
+    q2_ok = (res["q2_df"]["Q² (Blindfolding/LOO)"] > 0).all() if not res["q2_df"].empty else True
+    st.markdown(f"- **Outer Model:** HTMT {'< 0,90 (validitas diskriminan terpenuhi)' if htmt_ok else 'memiliki nilai >= 0,90 (perlu evaluasi)'}.")
+    st.markdown(f"- **Inner Model:** Inner VIF {'< 5 (bebas multikolinearitas)' if vif_ok else '>= 5 (ada indikasi multikolinearitas)'}; Q² {'seluruhnya > 0 (memiliki predictive relevance)' if q2_ok else 'ada yang <= 0'}.")
+    st.markdown("- **Mediasi & Moderasi:** Rujuk tabel *Specific Indirect Effect*, *Moderation Effect*, dan *Simple Slope Plot* untuk menafsirkan arah serta signifikansi (p < 0,05).")
+
+out_buf = io.BytesIO()
+with pd.ExcelWriter(out_buf, engine="openpyxl") as writer:
+    res["outer_df"].to_excel(writer, sheet_name="Outer_Loading", index=False)
+    res["rel_df"].to_excel(writer, sheet_name="Reliabilitas_AVE", index=False)
+    res["htmt_df"].to_excel(writer, sheet_name="HTMT")
+    res["fl_df"].to_excel(writer, sheet_name="Fornell_Larcker")
+    res["cross_df"].to_excel(writer, sheet_name="Cross_Loading", index=False)
+    res["vif_df"].to_excel(writer, sheet_name="Inner_VIF", index=False)
+    res["r2_df"].to_excel(writer, sheet_name="R_Square", index=False)
+    res["f2_df"].to_excel(writer, sheet_name="Effect_Size_f2", index=False)
+    res["q2_df"].to_excel(writer, sheet_name="Q_Square", index=False)
+    direct_df.to_excel(writer, sheet_name="Bootstrapping", index=False)
+    if not med_df.empty:
+        med_df.to_excel(writer, sheet_name="Mediasi", index=False)
+    if not mod_df.empty:
+        mod_df.to_excel(writer, sheet_name="Moderasi", index=False)
+
+st.download_button(
+    "📥 Unduh Hasil Lengkap (Excel)",
+    data=out_buf.getvalue(),
+    file_name="hasil_topsem_v03_hair.xlsx",
+    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+)
