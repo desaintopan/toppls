@@ -182,7 +182,7 @@ st.markdown(
         <div class="topsem-hero-inner">
             <h1 style="margin:0;font-size:2.1rem;font-weight:800;letter-spacing:-0.02em;color:#FFFFFF;">TopSEM</h1>
             <p style="margin:10px 0 0;font-size:0.95rem;line-height:1.65;color:rgba(255,255,255,0.95);">
-                TopSEM adalah platform analisis data penelitian berbasis PLS-SEM (Partial Least Squares Structural Equation Modeling) yang dikembangkan dengan mengacu pada landasan metodologis dan kriteria evaluasi PLS-SEM sebagaimana dijelaskan oleh Hair et al. (2022) serta Hair et al. (2019). Platform ini membantu peneliti, mahasiswa, dan akademisi mengolah data, mengevaluasi model pengukuran (outer model), menguji model struktural (inner model), serta menganalisis hubungan antarvariabel melalui pengujian hipotesis, mediasi dan moderasi secara praktis, sistematis, dan efisien.
+                TopSEM adalah platform pembelajaran dan analisis data penelitian berbasis PLS-SEM (Partial Least Squares Structural Equation Modeling) yang dirancang melalui proses pembelajaran dan eksplorasi teknologi dengan memanfaatkan Artificial Intelligence (AI). Pengembangannya mengacu pada pedoman metodologis Hair et al. (2022) dan Hair et al. (2019), untuk membantu mahasiswa, peneliti, dan akademisi memahami serta mempraktikkan analisis outer model, inner model, pengujian hipotesis, mediasi, dan moderasi secara praktis dan sistematis.
             </p>
         </div>
     </div>
@@ -616,7 +616,7 @@ def draw_smartpls_diagram(constructs, paths, betas, r2_df, moderations=None):
     plt.tight_layout()
     return fig
 
-def build_hair_report(n_obs, mode_analisis, res, direct_df, med_df, mod_df):
+def build_hair_report(n_obs, mode_analisis, res, direct_df, med_df, mod_df, n_boot_used, tail_label, seed_used):
     outer_df = res["outer_df"]
     rel_df = res["rel_df"]
     htmt_df = res["htmt_df"]
@@ -721,6 +721,12 @@ def build_hair_report(n_obs, mode_analisis, res, direct_df, med_df, mod_df):
     lines.append("")
 
     lines.append("3. PENGUJIAN HIPOTESIS (PATH COEFFICIENT & BOOTSTRAPPING)")
+    lines.append(
+        f"Pengujian hipotesis dilakukan menggunakan bootstrapping nonparametrik sebanyak {n_boot_used} "
+        f"subsampel dengan jenis uji {tail_label} dan random seed {seed_used} guna memperoleh estimasi "
+        "STDEV, T-statistic, P-value, dan interval kepercayaan yang stabil serta dapat direplikasi "
+        "(Hair et al., 2017; Hair et al., 2022)."
+    )
     for _, row in direct_df.iterrows():
         beta, stdev, t_stat, p_val = float(row["Original Sample"]), float(row["STDEV"]), float(row["T-Stat"]), float(row["P-Value"])
         arah = "positif" if beta >= 0 else "negatif"
@@ -753,6 +759,8 @@ def build_hair_report(n_obs, mode_analisis, res, direct_df, med_df, mod_df):
 
     lines.append("DAFTAR PUSTAKA")
     lines.append("- Hair, J. F., Jr., Hult, G. T. M., Ringle, C. M., & Sarstedt, M. (2017). A primer on partial least squares structural equation modeling (PLS-SEM) (2nd ed.). SAGE Publications.")
+    lines.append("- Hair, J. F., Jr., Hult, G. T. M., Ringle, C. M., & Sarstedt, M. (2022). A primer on partial least squares structural equation modeling (PLS-SEM) (3rd ed.). SAGE Publications.")
+    lines.append("- Hair, J. F., Jr., Risher, J. J., Sarstedt, M., & Ringle, C. M. (2019). When to use and how to report the results of PLS-SEM. European Business Review, 31(1), 2–24.")
     lines.append("- Hair, J. F., Jr., Sarstedt, M., Hopkins, L., & Kuppelwieser, V. G. (2014). Partial least squares structural equation modeling (PLS-SEM): An emerging tool in business research. European Business Review, 26(2), 106–121.")
     return "\n".join(lines)
 
@@ -762,9 +770,61 @@ with st.sidebar:
     st.header("⚙️ Pengaturan Analisis")
     mode_analisis = st.radio("0. Mode Analisis (Wajib)", ["Mediasi", "Moderasi", "Mediasi & Moderasi"], index=0)
     uploaded = st.file_uploader("1. Unggah Excel / CSV", type=["xlsx", "xls", "csv"])
-    n_boot = st.slider("2. Jumlah subsampel", 200, 5000, 1000, 100)
-    tail_mode = st.radio("Jenis uji hipotesis", ["Two-tailed (2 arah)", "One-tailed (1 arah)"], index=0)
-    seed = st.number_input("Random seed", 1, 999999, 42)
+    n_boot = st.slider(
+        "2. Jumlah subsampel",
+        200,
+        5000,
+        1000,
+        100,
+        help="Banyaknya pengulangan penarikan sampel acak (bootstrap) untuk menaksir STDEV, t-statistik, p-value, dan CI. Gunakan 1000 untuk uji coba, 5000 untuk final (Hair et al., 2017; Hair et al., 2022).",
+    )
+    tail_mode = st.radio(
+        "Jenis uji hipotesis",
+        ["Two-tailed (2 arah)", "One-tailed (1 arah)"],
+        index=0,
+        help="Two-tailed dipakai jika arah pengaruh belum dikunci; one-tailed dipakai jika hipotesis sudah menyatakan arah secara tegas (Hair et al., 2017; Hair et al., 2022).",
+    )
+    seed = st.number_input(
+        "Random seed",
+        1,
+        999999,
+        42,
+        help="Kunci angka acak agar hasil bootstrapping dapat direplikasi persis sama saat dijalankan ulang atau diperiksa ulang (Hair et al., 2017).",
+    )
+
+    with st.expander("📘 Panduan Detail Parameter Bootstrapping (Wajib Dibaca Mahasiswa)"):
+        st.markdown(
+            """
+**Mengapa Bootstrapping Diperlukan?**  
+PLS-SEM merupakan metode nonparametrik yang tidak mengasumsikan data berdistribusi normal. Karena itu, uji signifikansi koefisien jalur (*path coefficient*), efek mediasi, dan efek moderasi dilakukan melalui prosedur *bootstrapping* (penarikan sampel acak berulang dengan pengembalian) untuk memperoleh *standard error* (STDEV), *t-statistic*, *p-value*, dan interval kepercayaan *(Hair et al., 2017; Hair et al., 2022)*.
+
+---
+
+**1. Jumlah Subsampel (*Bootstrap Subsamples*)**  
+* **Definisi:** Banyaknya pengulangan penarikan sampel acak dari data responden asli untuk membentuk distribusi empiris statistik uji. Semakin banyak subsampel, semakin stabil estimasi *standard error* dan *p-value*.
+* **Rekomendasi Praktik:**
+  * **1.000 subsampel:** cocok untuk uji coba awal atau pengecekan struktur model agar proses cepat.
+  * **5.000 subsampel:** sangat direkomendasikan untuk pelaporan akhir skripsi, tesis, disertasi, atau artikel jurnal.
+* **Kutipan Akademik:** Hair et al. (2017) serta Hair et al. (2022) menyarankan penggunaan minimal 5.000 subsampel *bootstrapping* pada analisis akhir guna menjamin kestabilan hasil pengujian signifikansi.
+
+---
+
+**2. Jenis Uji Hipotesis (*Two-tailed* vs. *One-tailed*)**  
+* **Definisi:** Menentukan cara perhitungan *p-value* dan nilai kritis *t-table* pada taraf signifikansi (umumnya α = 5%).
+  * **Two-tailed (2 arah):** digunakan ketika hipotesis belum mengunci arah pengaruh (bisa positif atau negatif). Batas kritis umumnya *t* > 1,96 (*p* < 0,05).
+  * **One-tailed (1 arah):** digunakan hanya jika teori dan rumusan hipotesis sejak awal menegaskan arah tertentu (positif/negatif). Batas kritis umumnya *t* > 1,65 (*p* < 0,05).
+* **Saran:** Jika ragu, pilih **Two-tailed (2 arah)** karena lebih konservatif dan aman.
+* **Kutipan Akademik:** Pemilihan pengujian satu arah atau dua arah harus konsisten dengan formulasi hipotesis penelitian yang diajukan (Hair et al., 2017; Hair et al., 2022).
+
+---
+
+**3. Random Seed**  
+* **Definisi:** Angka awal (*seed*) untuk mengunci algoritma pembangkit bilangan acak saat memilih baris responden pada setiap subsampel *bootstrapping*.
+* **Mengapa Penting:** Tanpa *seed* yang sama, menjalankan ulang data yang sama dapat menghasilkan angka *t-statistic* dan *p-value* yang sedikit berbeda.
+* **Rekomendasi Praktik:** Gunakan angka tetap (misalnya `42`) selama finalisasi tabel dan catat angka tersebut pada Metode Penelitian agar hasil dapat direplikasi persis sama oleh penguji atau *reviewer*.
+* **Kutipan Akademik:** Penetapan dan pelaporan parameter replikasi (*fixed seed*) pada prosedur *resampling* meningkatkan transparansi serta reproduktibilitas temuan kuantitatif *(Hair et al., 2017)*.
+            """
+        )
 
 if uploaded is None:
     st.info("Unggah file `.xlsx`, `.xls`, atau `.csv` di panel kiri untuk memulai analisis TopSEM.")
@@ -1005,7 +1065,7 @@ if mode_analisis in ("Moderasi", "Mediasi & Moderasi"):
     i += 1
 
 with tabs[i]:
-    report_text = build_hair_report(len(df_num), mode_analisis, res, direct_df, med_df, mod_df)
+    report_text = build_hair_report(len(df_num), mode_analisis, res, direct_df, med_df, mod_df, int(n_boot), tail_mode, int(seed))
     st.text_area("Draf Narasi Lengkap Setiap Hasil (Siap Disalin)", value=report_text, height=500)
     st.download_button(
         "⬇️ Unduh Draf Laporan (.txt)",
