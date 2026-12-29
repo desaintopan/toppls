@@ -22,96 +22,189 @@ st.set_page_config(page_title="TopSEM", page_icon=logo_img, layout="wide")
 st.markdown(
     """
     <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    html, body, [class*="css"] {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+    }
     .stApp {
-        background: linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 100%);
+        background:
+            radial-gradient(circle at 10% 8%, rgba(11, 94, 215, 0.14), transparent 36%),
+            radial-gradient(circle at 92% 14%, rgba(249, 115, 22, 0.15), transparent 38%),
+            linear-gradient(180deg, #EEF4FF 0%, #F8FAFC 45%, #FFFFFF 100%);
         color: #0F172A;
     }
     section[data-testid="stSidebar"] {
-        background-color: #FFFFFF;
-        border-right: 1px solid #E2E8F0;
+        background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+        border-right: 1px solid rgba(148, 163, 184, 0.28);
+        box-shadow: 8px 0 28px rgba(15, 23, 42, 0.05);
+    }
+    .topsem-hero-3d {
+        position: relative;
+        perspective: 1100px;
+        margin-bottom: 18px;
+    }
+    .topsem-hero-inner {
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.96) 0%, rgba(11, 94, 215, 0.92) 58%, rgba(249, 115, 22, 0.90) 100%);
+        border: 1px solid rgba(255, 255, 255, 0.26);
+        border-radius: 22px;
+        padding: 24px 28px;
+        color: #FFFFFF;
+        box-shadow:
+            0 22px 45px -15px rgba(11, 94, 215, 0.42),
+            0 10px 20px -10px rgba(249, 115, 22, 0.30),
+            inset 0 1px 0 rgba(255, 255, 255, 0.35);
+        transform-style: preserve-3d;
+        transition: transform 0.35s ease, box-shadow 0.35s ease;
+    }
+    .topsem-hero-inner:hover {
+        transform: rotateX(2.5deg) rotateY(-1.5deg) translateY(-3px);
+        box-shadow:
+            0 30px 60px -16px rgba(11, 94, 215, 0.50),
+            0 14px 26px -10px rgba(249, 115, 22, 0.38),
+            inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    .topsem-badge-3d {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255, 255, 255, 0.16);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 999px;
+        padding: 5px 12px;
+        font-size: 0.76rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+    }
+    .topsem-kpi-grid {
+        perspective: 900px;
+    }
+    .topsem-card-3d {
+        position: relative;
+        background: rgba(255, 255, 255, 0.88);
+        backdrop-filter: blur(14px);
+        border: 1px solid rgba(255, 255, 255, 0.85);
+        border-bottom: 4px solid #0B5ED7;
+        border-radius: 18px;
+        padding: 18px 16px;
+        text-align: center;
+        box-shadow:
+            0 14px 28px -12px rgba(15, 23, 42, 0.14),
+            inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+    }
+    .topsem-card-3d:hover {
+        transform: translateY(-6px) rotateX(6deg);
+        border-bottom-color: #F97316;
+        box-shadow:
+            0 24px 38px -14px rgba(11, 94, 215, 0.25),
+            inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
+    .topsem-card-3d .label {
+        font-size: 0.74rem;
+        color: #475569;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+    }
+    .topsem-card-3d .value {
+        font-size: 1.65rem;
+        font-weight: 800;
+        margin-top: 6px;
+        background: linear-gradient(90deg, #0B5ED7 0%, #F97316 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    div.stTextArea textarea {
+        background: rgba(255, 255, 255, 0.92) !important;
+        border: 1px solid #CBD5E1 !important;
+        border-radius: 14px !important;
+        box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.05) !important;
     }
     div.stButton > button[kind="primary"] {
-        background: linear-gradient(90deg, #0B5ED7 0%, #F97316 100%);
+        background: linear-gradient(135deg, #0B5ED7 0%, #2563EB 45%, #F97316 100%);
         color: #FFFFFF;
-        border: none;
-        border-radius: 10px;
-        padding: 0.55rem 1.4rem;
-        font-weight: 600;
-        box-shadow: 0 4px 12px rgba(11, 94, 215, 0.22);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 14px;
+        padding: 0.65rem 1.6rem;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        box-shadow:
+            0 12px 24px -8px rgba(11, 94, 215, 0.45),
+            0 4px 0 #084298;
         transition: all 0.2s ease;
     }
     div.stButton > button[kind="primary"]:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 6px 16px rgba(249, 115, 22, 0.28);
+        transform: translateY(-2px);
+        box-shadow:
+            0 18px 30px -8px rgba(249, 115, 22, 0.50),
+            0 5px 0 #C2410C;
+    }
+    div.stButton > button[kind="primary"]:active {
+        transform: translateY(2px);
+        box-shadow: 0 4px 10px rgba(11, 94, 215, 0.3);
     }
     div.stDownloadButton > button {
-        border-radius: 10px;
-        border: 1px solid #CBD5E1;
-        background-color: #FFFFFF;
-        font-weight: 500;
+        border-radius: 12px;
+        border: 1px solid rgba(148, 163, 184, 0.45);
+        background: linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 100%);
+        color: #0F172A;
+        font-weight: 600;
+        box-shadow: 0 6px 14px -6px rgba(15, 23, 42, 0.14);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    div.stDownloadButton > button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 20px -8px rgba(11, 94, 215, 0.22);
+    }
+    div[data-testid="stTabs"] [data-baseweb="tab-list"] {
+        gap: 8px;
+        padding: 6px;
+        background: rgba(226, 232, 240, 0.55);
+        border-radius: 16px;
+        backdrop-filter: blur(8px);
     }
     button[data-baseweb="tab"] {
-        background-color: #F1F5F9;
-        border-radius: 10px 10px 0 0;
-        padding: 8px 16px;
-        margin-right: 6px;
-        font-weight: 600;
+        background: transparent;
+        border-radius: 12px;
+        padding: 9px 16px;
+        font-weight: 700;
         color: #334155;
+        transition: all 0.2s ease;
     }
     button[data-baseweb="tab"][aria-selected="true"] {
-        background: #0B5ED7;
-        color: #FFFFFF;
+        background: linear-gradient(135deg, #0B5ED7 0%, #F97316 100%);
+        color: #FFFFFF !important;
+        box-shadow: 0 8px 18px -6px rgba(11, 94, 215, 0.45);
     }
-    .topsem-hero {
-        background: #FFFFFF;
+    div[data-testid="stDataFrame"] {
+        border-radius: 16px;
+        overflow: hidden;
         border: 1px solid #E2E8F0;
-        border-left: 6px solid #F97316;
-        border-radius: 14px;
-        padding: 16px 20px;
-        margin-bottom: 16px;
-        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
-    }
-    .topsem-card {
-        background: #FFFFFF;
-        border: 1px solid #E2E8F0;
-        border-radius: 12px;
-        padding: 14px 16px;
-        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-        text-align: center;
-    }
-    .topsem-card .label {
-        font-size: 0.78rem;
-        color: #64748B;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.03em;
-    }
-    .topsem-card .value {
-        font-size: 1.45rem;
-        color: #0B5ED7;
-        font-weight: 700;
-        margin-top: 4px;
+        box-shadow: 0 12px 28px -14px rgba(15, 23, 42, 0.14);
     }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
-st.markdown('<div class="topsem-hero">', unsafe_allow_html=True)
-head_logo, head_text = st.columns([1.2, 4.8], vertical_alignment="center")
-with head_logo:
-    if isinstance(logo_img, Image.Image):
-        st.image(logo_img, use_container_width=True)
-    else:
-        st.markdown("## TopSEM")
-with head_text:
-    st.markdown(
-        "<h2 style='margin:0;color:#0F172A;'>TopSEM</h2>"
-        "<p style='margin:4px 0 0;color:#475569;'>PLS-SEM Analysis for Your Research • "
-        "Acuan Hair et al. (2017/2024) • Outer, Inner, Q², Mediasi, Moderasi & Simple Slope</p>",
-        unsafe_allow_html=True,
-    )
-st.markdown("</div>", unsafe_allow_html=True)
+st.markdown(
+    """
+    <div class="topsem-hero-3d">
+        <div class="topsem-hero-inner">
+            <div class="topsem-badge-3d">PLS-SEM 3D Studio • Hair et al. (2017/2024)</div>
+            <h1 style="margin:0;font-size:2.1rem;font-weight:800;letter-spacing:-0.02em;color:#FFFFFF;">TopSEM</h1>
+            <p style="margin:6px 0 0;font-size:0.98rem;color:rgba(255,255,255,0.92);">
+                PLS-SEM Analysis for Your Research • Outer Model, Inner Model, Q², Bootstrapping, Mediasi, Moderasi &amp; Simple Slope
+            </p>
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
 ID_LIKE = {"responden", "respoden", "respondent", "id", "no", "nomor", "kode", "nama", "timestamp"}
 
@@ -413,19 +506,23 @@ def draw_simple_slope(s_x, s_m, s_y, x_name, m_name, y_name):
     b0, b1, b2, b3 = np.linalg.lstsq(X_int, s_y, rcond=None)[0]
     x_grid = np.linspace(-2.0, 2.0, 50)
     m_mean, m_sd = float(np.mean(s_m)), max(float(np.std(s_m, ddof=1)), 1e-6)
-    fig, ax = plt.subplots(figsize=(7.5, 4.5))
+    fig, ax = plt.subplots(figsize=(7.8, 4.6), facecolor="#FFFFFF")
+    ax.set_facecolor("#F8FAFC")
     for label, m_val, color in [
         ("Low (-1 SD)", m_mean - m_sd, "#64748B"),
         ("Mean", m_mean, "#0B5ED7"),
         ("High (+1 SD)", m_mean + m_sd, "#F97316"),
     ]:
         y_pred = b0 + b1 * x_grid + b2 * m_val + b3 * x_grid * m_val
-        ax.plot(x_grid, y_pred, lw=2.4, color=color, label=f"{m_name}: {label}")
-    ax.set_title(f"Simple Slope Plot ({x_name} × {m_name} → {y_name})", fontweight="bold")
+        ax.plot(x_grid, y_pred + 0.03, lw=4.5, color="#0F172A", alpha=0.06)
+        ax.plot(x_grid, y_pred, lw=2.6, color=color, label=f"{m_name}: {label}")
+    ax.set_title(f"Simple Slope Plot ({x_name} × {m_name} → {y_name})", fontweight="bold", color="#0F172A")
     ax.set_xlabel(f"{x_name} (standardized)")
     ax.set_ylabel(f"{y_name} (standardized)")
-    ax.legend()
-    ax.grid(alpha=0.25)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.legend(frameon=True, facecolor="#FFFFFF", edgecolor="#E2E8F0")
+    ax.grid(alpha=0.35, linestyle="--")
     plt.tight_layout()
     return fig
 
@@ -445,7 +542,7 @@ def draw_smartpls_diagram(constructs, paths, betas, r2_df, moderations=None):
     med = [k for k in names if k not in exo and k not in endo and k not in mod_vars]
     mods = [k for k in names if k in mod_vars]
 
-    fig, ax = plt.subplots(figsize=(15, 9.5))
+    fig, ax = plt.subplots(figsize=(15.5, 9.8), facecolor="#FFFFFF")
     ax.set_xlim(-15, 115)
     ax.set_ylim(-15, 125)
     ax.axis("off")
@@ -472,25 +569,28 @@ def draw_smartpls_diagram(constructs, paths, betas, r2_df, moderations=None):
             xs = np.linspace(cx - 14, cx + 14, m) if m > 1 else [cx]
             iy = min(114.0, cy + 18.0)
             for ind, ix in zip(inds, xs):
-                ax.annotate("", xy=(ix, iy - 2.2), xytext=(cx, cy + 5.0), arrowprops=dict(arrowstyle="-|>", color="#334155", lw=0.9))
-                ax.add_patch(mpatches.FancyBboxPatch((ix - 4.6, iy - 1.8), 9.2, 3.6, boxstyle="round,pad=0.15,rounding_size=0.4", facecolor="#FFF200", edgecolor="#B8A600", lw=0.8, zorder=4))
-                ax.text(ix, iy, f"{ind} ORD", ha="center", va="center", fontsize=6.4, fontweight="bold", zorder=5)
+                ax.annotate("", xy=(ix, iy - 2.2), xytext=(cx, cy + 5.0), arrowprops=dict(arrowstyle="-|>", color="#334155", lw=1.0))
+                ax.add_patch(mpatches.FancyBboxPatch((ix - 4.5, iy - 2.3), 9.2, 3.6, boxstyle="round,pad=0.15,rounding_size=0.4", facecolor="#0F172A", alpha=0.12, lw=0, zorder=3))
+                ax.add_patch(mpatches.FancyBboxPatch((ix - 4.6, iy - 1.8), 9.2, 3.6, boxstyle="round,pad=0.15,rounding_size=0.4", facecolor="#FACC15", edgecolor="#CA8A04", lw=1.0, zorder=4))
+                ax.text(ix, iy, f"{ind} ORD", ha="center", va="center", fontsize=6.4, fontweight="bold", color="#0F172A", zorder=5)
         elif name in med:
             xs = np.linspace(cx - 12, cx + 12, m) if m > 1 else [cx]
             iy = max(-6.0, cy - 17.0)
             for ind, ix in zip(inds, xs):
-                ax.annotate("", xy=(ix, iy + 2.2), xytext=(cx, cy - 5.0), arrowprops=dict(arrowstyle="-|>", color="#334155", lw=0.9))
-                ax.add_patch(mpatches.FancyBboxPatch((ix - 4.6, iy - 1.8), 9.2, 3.6, boxstyle="round,pad=0.15,rounding_size=0.4", facecolor="#FFF200", edgecolor="#B8A600", lw=0.8, zorder=4))
-                ax.text(ix, iy, f"{ind} ORD", ha="center", va="center", fontsize=6.4, fontweight="bold", zorder=5)
+                ax.annotate("", xy=(ix, iy + 2.2), xytext=(cx, cy - 5.0), arrowprops=dict(arrowstyle="-|>", color="#334155", lw=1.0))
+                ax.add_patch(mpatches.FancyBboxPatch((ix - 4.5, iy - 2.3), 9.2, 3.6, boxstyle="round,pad=0.15,rounding_size=0.4", facecolor="#0F172A", alpha=0.12, lw=0, zorder=3))
+                ax.add_patch(mpatches.FancyBboxPatch((ix - 4.6, iy - 1.8), 9.2, 3.6, boxstyle="round,pad=0.15,rounding_size=0.4", facecolor="#FACC15", edgecolor="#CA8A04", lw=1.0, zorder=4))
+                ax.text(ix, iy, f"{ind} ORD", ha="center", va="center", fontsize=6.4, fontweight="bold", color="#0F172A", zorder=5)
         else:
             side = -1 if cx <= 50 else 1
             spread = min(40.0, max(12.0, m * 4.2))
             ys = np.linspace(cy + spread / 2, cy - spread / 2, m) if m > 1 else [cy]
             for ind, iy in zip(inds, ys):
                 ix = cx + side * 19.0
-                ax.annotate("", xy=(ix - side * 4.8, iy), xytext=(cx + side * 5.0, cy), arrowprops=dict(arrowstyle="-|>", color="#334155", lw=0.9))
-                ax.add_patch(mpatches.FancyBboxPatch((ix - 4.8, iy - 1.8), 9.6, 3.6, boxstyle="round,pad=0.15,rounding_size=0.4", facecolor="#FFF200", edgecolor="#B8A600", lw=0.8, zorder=4))
-                ax.text(ix, iy, f"{ind} ORD", ha="center", va="center", fontsize=6.4, fontweight="bold", zorder=5)
+                ax.annotate("", xy=(ix - side * 4.8, iy), xytext=(cx + side * 5.0, cy), arrowprops=dict(arrowstyle="-|>", color="#334155", lw=1.0))
+                ax.add_patch(mpatches.FancyBboxPatch((ix - 4.7, iy - 2.3), 9.6, 3.6, boxstyle="round,pad=0.15,rounding_size=0.4", facecolor="#0F172A", alpha=0.12, lw=0, zorder=3))
+                ax.add_patch(mpatches.FancyBboxPatch((ix - 4.8, iy - 1.8), 9.6, 3.6, boxstyle="round,pad=0.15,rounding_size=0.4", facecolor="#FACC15", edgecolor="#CA8A04", lw=1.0, zorder=4))
+                ax.text(ix, iy, f"{ind} ORD", ha="center", va="center", fontsize=6.4, fontweight="bold", color="#0F172A", zorder=5)
 
     edge_midpoints = {}
     for src, dst in paths:
@@ -504,29 +604,30 @@ def draw_smartpls_diagram(constructs, paths, betas, r2_df, moderations=None):
         perp = np.array([-unit[1], unit[0]])
         start = (sx + unit[0] * 5.4, sy + unit[1] * 5.4)
         end = (dx - unit[0] * 5.4, dy - unit[1] * 5.4)
-        ax.annotate("", xy=end, xytext=start, arrowprops=dict(arrowstyle="-|>", color="#0F172A", lw=2.0, mutation_scale=14), zorder=2)
+        ax.annotate("", xy=end, xytext=start, arrowprops=dict(arrowstyle="-|>", color="#0F172A", lw=2.3, mutation_scale=15), zorder=2)
         mx, my = (start[0] + end[0]) / 2, (start[1] + end[1]) / 2
         edge_midpoints[(src, dst)] = (mx, my)
         if (src, dst) in betas:
             offset_dir = -1.0 if (src in left_grp and dst in right_grp and mods) else 1.0
             lx, ly = mx + perp[0] * 4.5 * offset_dir, my + perp[1] * 4.5 * offset_dir
-            ax.text(lx, ly, f"β={betas[(src, dst)]:.2f}", ha="center", va="center", fontsize=8.5, fontweight="bold",
-                    bbox=dict(boxstyle="round,pad=0.2", facecolor="white", edgecolor="#94A3B8"), zorder=6)
+            ax.text(lx, ly, f"β={betas[(src, dst)]:.2f}", ha="center", va="center", fontsize=8.8, fontweight="bold", color="#0F172A",
+                    bbox=dict(boxstyle="round,pad=0.25", facecolor="#FFFFFF", edgecolor="#0B5ED7", lw=1.0), zorder=6)
 
     for m_var, x_var, y_var in moderations:
         if m_var in positions and (x_var, y_var) in edge_midpoints:
             mx_s, my_s = positions[m_var]
             tx, ty = edge_midpoints[(x_var, y_var)]
-            ax.annotate("", xy=(tx, ty), xytext=(mx_s, my_s - 5.2), arrowprops=dict(arrowstyle="-|>", color="#F97316", lw=2.0, ls="--"), zorder=5)
+            ax.annotate("", xy=(tx, ty), xytext=(mx_s, my_s - 5.2), arrowprops=dict(arrowstyle="-|>", color="#F97316", lw=2.2, ls="--"), zorder=5)
 
     for name in names:
         cx, cy = positions[name]
-        ax.add_patch(mpatches.Circle((cx, cy), radius=5.0, facecolor="#0B5ED7", edgecolor="#084298", lw=1.6, zorder=5))
-        ax.text(cx, cy, "ORD", ha="center", va="center", fontsize=8, fontweight="bold", color="#FFFFFF", zorder=6)
+        ax.add_patch(mpatches.Circle((cx + 0.7, cy - 1.1), radius=5.2, facecolor="#0F172A", alpha=0.18, lw=0, zorder=4))
+        ax.add_patch(mpatches.Circle((cx, cy), radius=5.2, facecolor="#0B5ED7", edgecolor="#F97316", lw=2.2, zorder=5))
+        ax.text(cx, cy, "ORD", ha="center", va="center", fontsize=8.2, fontweight="bold", color="#FFFFFF", zorder=6)
         r2_txt = f" (R²={r2_lookup[name]:.2f})" if name in r2_lookup else ""
-        label_y = cy + 6.8 if name in mods else cy - 7.5
+        label_y = cy + 7.2 if name in mods else cy - 7.8
         va_align = "bottom" if name in mods else "top"
-        ax.text(cx, label_y, f"{name}{r2_txt}", ha="center", va=va_align, fontsize=9, fontweight="bold", color="#0F172A", zorder=6)
+        ax.text(cx, label_y, f"{name}{r2_txt}", ha="center", va=va_align, fontsize=9.2, fontweight="bold", color="#0F172A", zorder=6)
 
     plt.tight_layout()
     return fig
@@ -721,7 +822,11 @@ boot_betas = {p: [] for p in paths}
 boot_med = {tuple(ch): [] for ch in chains}
 boot_mod = {m: [] for m in moderations}
 
-for _ in range(int(n_boot)):
+status_box = st.status("Menjalankan bootstrapping TopSEM...", expanded=True)
+progress_bar = status_box.progress(0, text="0% selesai")
+total_boot = int(n_boot)
+
+for b_idx in range(total_boot):
     idx = rng.integers(0, n_obs, size=n_obs)
     b_res = pls_outer_inner(df_num.iloc[idx], constructs, paths, max_iter=120, tol=1e-5)
     for p in paths:
@@ -741,6 +846,11 @@ for _ in range(int(n_boot)):
         s_m, s_x, s_y = b_res["scores"][m_var].ravel(), b_res["scores"][x_var].ravel(), b_res["scores"][y_var].ravel()
         coef_m = np.linalg.lstsq(np.column_stack([np.ones(n_obs), s_x, s_m, s_m * s_x]), s_y, rcond=None)[0]
         boot_mod[(m_var, x_var, y_var)].append(float(coef_m[3]))
+    if (b_idx + 1) % 25 == 0 or (b_idx + 1) == total_boot:
+        pct = int(((b_idx + 1) / total_boot) * 100)
+        progress_bar.progress(pct, text=f"{pct}% ({b_idx + 1}/{total_boot} subsampel)")
+
+status_box.update(label="Bootstrapping selesai (100%)", state="complete", expanded=False)
 
 def summarize_boot(orig_val, samples):
     arr = np.asarray(samples, dtype=float)
@@ -821,10 +931,10 @@ for m_var, x_var, y_var in moderations:
     })
 mod_df = pd.DataFrame(mod_rows)
 
-# Kartu KPI ringkasan
 n_ind = len(res["outer_df"])
 n_sig = int((direct_df["P-Value"] < 0.05).sum()) if not direct_df.empty else 0
 max_vif = float(res["vif_df"]["Inner VIF"].max()) if not res["vif_df"].empty else 0.0
+st.markdown('<div class="topsem-kpi-grid">', unsafe_allow_html=True)
 k1, k2, k3, k4 = st.columns(4)
 for col, lbl, val in [
     (k1, "Responden", f"{len(df_num)}"),
@@ -833,9 +943,10 @@ for col, lbl, val in [
     (k4, "Inner VIF Maks.", f"{max_vif:.2f}"),
 ]:
     col.markdown(
-        f'<div class="topsem-card"><div class="label">{lbl}</div><div class="value">{val}</div></div>',
+        f'<div class="topsem-card-3d"><div class="label">{lbl}</div><div class="value">{val}</div></div>',
         unsafe_allow_html=True,
     )
+st.markdown("</div>", unsafe_allow_html=True)
 st.write("")
 
 tab_names = ["Kerangka Diagram", "Outer Model", "Inner Model", "Bootstrapping"]
