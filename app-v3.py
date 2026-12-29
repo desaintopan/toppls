@@ -19,15 +19,99 @@ logo_img = Image.open(logo_path) if logo_path else "🌿"
 
 st.set_page_config(page_title="TopSEM", page_icon=logo_img, layout="wide")
 
-head_logo, head_text = st.columns([1.3, 4.7], vertical_alignment="center")
+st.markdown(
+    """
+    <style>
+    .stApp {
+        background: linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 100%);
+        color: #0F172A;
+    }
+    section[data-testid="stSidebar"] {
+        background-color: #FFFFFF;
+        border-right: 1px solid #E2E8F0;
+    }
+    div.stButton > button[kind="primary"] {
+        background: linear-gradient(90deg, #0B5ED7 0%, #F97316 100%);
+        color: #FFFFFF;
+        border: none;
+        border-radius: 10px;
+        padding: 0.55rem 1.4rem;
+        font-weight: 600;
+        box-shadow: 0 4px 12px rgba(11, 94, 215, 0.22);
+        transition: all 0.2s ease;
+    }
+    div.stButton > button[kind="primary"]:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(249, 115, 22, 0.28);
+    }
+    div.stDownloadButton > button {
+        border-radius: 10px;
+        border: 1px solid #CBD5E1;
+        background-color: #FFFFFF;
+        font-weight: 500;
+    }
+    button[data-baseweb="tab"] {
+        background-color: #F1F5F9;
+        border-radius: 10px 10px 0 0;
+        padding: 8px 16px;
+        margin-right: 6px;
+        font-weight: 600;
+        color: #334155;
+    }
+    button[data-baseweb="tab"][aria-selected="true"] {
+        background: #0B5ED7;
+        color: #FFFFFF;
+    }
+    .topsem-hero {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-left: 6px solid #F97316;
+        border-radius: 14px;
+        padding: 16px 20px;
+        margin-bottom: 16px;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .topsem-card {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        padding: 14px 16px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        text-align: center;
+    }
+    .topsem-card .label {
+        font-size: 0.78rem;
+        color: #64748B;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+    .topsem-card .value {
+        font-size: 1.45rem;
+        color: #0B5ED7;
+        font-weight: 700;
+        margin-top: 4px;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+st.markdown('<div class="topsem-hero">', unsafe_allow_html=True)
+head_logo, head_text = st.columns([1.2, 4.8], vertical_alignment="center")
 with head_logo:
     if isinstance(logo_img, Image.Image):
         st.image(logo_img, use_container_width=True)
     else:
-        st.markdown("## 🌿 TopSEM")
+        st.markdown("## TopSEM")
 with head_text:
-    st.title("TopSEM")
-    st.caption("PLS-SEM Analysis for Your Research • Acuan Hair et al. (2017/2024) • Outer, Inner, Q², Mediasi, Moderasi & Simple Slope")
+    st.markdown(
+        "<h2 style='margin:0;color:#0F172A;'>TopSEM</h2>"
+        "<p style='margin:4px 0 0;color:#475569;'>PLS-SEM Analysis for Your Research • "
+        "Acuan Hair et al. (2017/2024) • Outer, Inner, Q², Mediasi, Moderasi & Simple Slope</p>",
+        unsafe_allow_html=True,
+    )
+st.markdown("</div>", unsafe_allow_html=True)
 
 ID_LIKE = {"responden", "respoden", "respondent", "id", "no", "nomor", "kode", "nama", "timestamp"}
 
@@ -330,10 +414,14 @@ def draw_simple_slope(s_x, s_m, s_y, x_name, m_name, y_name):
     x_grid = np.linspace(-2.0, 2.0, 50)
     m_mean, m_sd = float(np.mean(s_m)), max(float(np.std(s_m, ddof=1)), 1e-6)
     fig, ax = plt.subplots(figsize=(7.5, 4.5))
-    for label, m_val in [("Low (-1 SD)", m_mean - m_sd), ("Mean", m_mean), ("High (+1 SD)", m_mean + m_sd)]:
+    for label, m_val, color in [
+        ("Low (-1 SD)", m_mean - m_sd, "#64748B"),
+        ("Mean", m_mean, "#0B5ED7"),
+        ("High (+1 SD)", m_mean + m_sd, "#F97316"),
+    ]:
         y_pred = b0 + b1 * x_grid + b2 * m_val + b3 * x_grid * m_val
-        ax.plot(x_grid, y_pred, lw=2.0, label=f"{m_name}: {label}")
-    ax.set_title(f"Simple Slope Plot ({x_name} × {m_name} → {y_name})")
+        ax.plot(x_grid, y_pred, lw=2.4, color=color, label=f"{m_name}: {label}")
+    ax.set_title(f"Simple Slope Plot ({x_name} × {m_name} → {y_name})", fontweight="bold")
     ax.set_xlabel(f"{x_name} (standardized)")
     ax.set_ylabel(f"{y_name} (standardized)")
     ax.legend()
@@ -429,12 +517,12 @@ def draw_smartpls_diagram(constructs, paths, betas, r2_df, moderations=None):
         if m_var in positions and (x_var, y_var) in edge_midpoints:
             mx_s, my_s = positions[m_var]
             tx, ty = edge_midpoints[(x_var, y_var)]
-            ax.annotate("", xy=(tx, ty), xytext=(mx_s, my_s - 5.2), arrowprops=dict(arrowstyle="-|>", color="#DC2626", lw=1.8, ls="--"), zorder=5)
+            ax.annotate("", xy=(tx, ty), xytext=(mx_s, my_s - 5.2), arrowprops=dict(arrowstyle="-|>", color="#F97316", lw=2.0, ls="--"), zorder=5)
 
     for name in names:
         cx, cy = positions[name]
-        ax.add_patch(mpatches.Circle((cx, cy), radius=5.0, facecolor="#1D9BF0", edgecolor="#0B6FB5", lw=1.6, zorder=5))
-        ax.text(cx, cy, "ORD", ha="center", va="center", fontsize=8, fontweight="bold", color="#0F172A", zorder=6)
+        ax.add_patch(mpatches.Circle((cx, cy), radius=5.0, facecolor="#0B5ED7", edgecolor="#084298", lw=1.6, zorder=5))
+        ax.text(cx, cy, "ORD", ha="center", va="center", fontsize=8, fontweight="bold", color="#FFFFFF", zorder=6)
         r2_txt = f" (R²={r2_lookup[name]:.2f})" if name in r2_lookup else ""
         label_y = cy + 6.8 if name in mods else cy - 7.5
         va_align = "bottom" if name in mods else "top"
@@ -442,6 +530,146 @@ def draw_smartpls_diagram(constructs, paths, betas, r2_df, moderations=None):
 
     plt.tight_layout()
     return fig
+
+def build_hair_report(n_obs, mode_analisis, res, direct_df, med_df, mod_df):
+    outer_df = res["outer_df"]
+    rel_df = res["rel_df"]
+    htmt_df = res["htmt_df"]
+    fl_df = res["fl_df"]
+    cross_df = res["cross_df"]
+    vif_df = res["vif_df"]
+    r2_df = res["r2_df"]
+    f2_df = res["f2_df"]
+    q2_df = res["q2_df"]
+    c_names = list(htmt_df.columns)
+
+    lines = []
+    lines.append("1. EVALUASI OUTER MODEL (MODEL PENGUKURAN)")
+    lines.append(
+        f"Evaluasi model pengukuran (outer model) pada {n_obs} responden bertujuan memastikan bahwa "
+        "seluruh indikator benar-benar valid dan reliabel dalam mengukur konstruknya sebelum dilanjutkan "
+        "ke pengujian model struktural (Hair, Hult, Ringle, & Sarstedt, 2017).\n"
+    )
+
+    lines.append("a. Outer Loading")
+    for _, row in outer_df.iterrows():
+        val = float(row["Outer Loading"])
+        if abs(val) >= 0.70:
+            ket = "memenuhi kriteria ideal/valid (≥ 0,70)"
+        elif abs(val) >= 0.40:
+            ket = "berada pada rentang 0,40–0,70 sehingga perlu dipertimbangkan dengan memperhatikan content validity serta dampaknya terhadap CR dan AVE"
+        else:
+            ket = "berada di bawah 0,40 sehingga sebaiknya dipertimbangkan untuk dihapus"
+        lines.append(f"- Indikator {row['Indikator']} pada konstruk {row['Konstruk']} memiliki nilai outer loading sebesar {val:.4f}, sehingga {ket} (Hair et al., 2017).")
+    lines.append("")
+
+    lines.append("b. Cronbach's Alpha, Composite Reliability (CR), dan AVE")
+    for _, row in rel_df.iterrows():
+        a_val, cr_val, ave_val = float(row["Cronbach's Alpha"]), float(row["Composite Reliability (rho_c)"]), float(row["AVE"])
+        a_ket = "terlalu tinggi (> 0,95) sehingga perlu dicermati kemungkinan adanya item redundan" if a_val > 0.95 else ("reliabel (≥ 0,70)" if a_val >= 0.70 else ("masih dapat diterima untuk riset eksploratori (0,60–0,70)" if a_val >= 0.60 else "belum memenuhi batas reliabilitas (< 0,60)"))
+        cr_ket = "sangat tinggi (> 0,95) sehingga perlu dicermati potensi redundansi item" if cr_val > 0.95 else ("baik (0,70–0,95)" if cr_val >= 0.70 else "belum memenuhi batas reliabilitas (< 0,70)")
+        ave_ket = "telah memenuhi validitas konvergen (AVE ≥ 0,50)" if ave_val >= 0.50 else "belum memenuhi validitas konvergen (AVE < 0,50)"
+        lines.append(
+            f"- Konstruk {row['Konstruk']} memiliki nilai Cronbach's Alpha sebesar {a_val:.4f} ({a_ket}), "
+            f"Composite Reliability (rho_c) sebesar {cr_val:.4f} ({cr_ket}), dan AVE sebesar {ave_val:.4f} "
+            f"({ave_ket}) (Hair, Sarstedt, Hopkins, & Kuppelwieser, 2014; Hair et al., 2017)."
+        )
+    lines.append("")
+
+    lines.append("c. Validitas Diskriminan — HTMT")
+    for i_idx in range(len(c_names)):
+        for j_idx in range(i_idx + 1, len(c_names)):
+            c1, c2 = c_names[i_idx], c_names[j_idx]
+            h_val = float(htmt_df.loc[c1, c2])
+            h_ket = "sangat ketat/aman (< 0,85), sehingga validitas diskriminan terpenuhi" if h_val < 0.85 else ("masih dapat diterima (< 0,90), sehingga validitas diskriminan terpenuhi" if h_val < 0.90 else "melebihi ambang 0,90 sehingga mengindikasikan adanya masalah validitas diskriminan")
+            lines.append(f"- Pasangan konstruk {c1} dan {c2} memiliki nilai HTMT sebesar {h_val:.4f} ({h_ket}) (Hair et al., 2017).")
+    lines.append("")
+
+    lines.append("d. Validitas Diskriminan — Fornell-Larcker Criterion")
+    for k in c_names:
+        diag = float(fl_df.loc[k, k])
+        others = [float(fl_df.loc[k, k2]) for k2 in c_names if k2 != k]
+        max_other = max(others) if others else 0.0
+        fl_ket = "memenuhi kriteria Fornell-Larcker karena √AVE lebih besar daripada korelasi dengan konstruk lain" if diag > max_other else "belum memenuhi kriteria Fornell-Larcker karena terdapat korelasi dengan konstruk lain yang lebih besar atau sama dengan √AVE"
+        lines.append(f"- Konstruk {k} memiliki nilai √AVE sebesar {diag:.4f}, sedangkan korelasi tertingginya dengan konstruk lain adalah {max_other:.4f}, sehingga {fl_ket} (Hair et al., 2017).")
+    lines.append("")
+
+    lines.append("e. Validitas Diskriminan — Cross Loading")
+    for _, row in cross_df.iterrows():
+        asal = row["Konstruk Asal"]
+        val_asal = float(row[asal])
+        other_vals = [(k2, float(row[k2])) for k2 in c_names if k2 != asal]
+        if other_vals:
+            max_k, max_v = max(other_vals, key=lambda x: x[1])
+            cl_ket = f"valid karena loading pada konstruk asalnya ({asal} = {val_asal:.4f}) lebih tinggi daripada konstruk lain (tertinggi pada {max_k} = {max_v:.4f})" if val_asal > max_v else f"perlu dievaluasi karena loading pada konstruk lain ({max_k} = {max_v:.4f}) lebih tinggi daripada konstruk asalnya ({asal} = {val_asal:.4f})"
+        else:
+            cl_ket = f"loading pada konstruk asalnya adalah {val_asal:.4f}"
+        lines.append(f"- Indikator {row['Indikator']} (asal {asal}): {cl_ket} (Hair et al., 2017).")
+    lines.append("")
+
+    lines.append("2. EVALUASI INNER MODEL (MODEL STRUKTURAL)")
+    lines.append("Evaluasi inner model dilakukan untuk menguji kolinearitas antar prediktor, kekuatan penjelasan model (R²), besaran efek (f²), serta relevansi prediktif (Q²) (Hair et al., 2017).\n")
+
+    lines.append("a. Inner VIF (Multikolinearitas)")
+    for _, row in vif_df.iterrows():
+        v_val = float(row["Inner VIF"])
+        v_ket = "ideal (< 3) dan bebas dari masalah multikolinearitas" if v_val < 3.0 else ("masih aman (< 5) sehingga tidak terjadi masalah multikolinearitas yang serius" if v_val < 5.0 else "mengindikasikan adanya masalah multikolinearitas (≥ 5)")
+        lines.append(f"- Jalur prediktor {row['Prediktor']} terhadap {row['Endogen']} memiliki nilai Inner VIF sebesar {v_val:.4f}, sehingga {v_ket} (Hair et al., 2017).")
+    lines.append("")
+
+    lines.append("b. R² dan Adjusted R²")
+    for _, row in r2_df.iterrows():
+        r2_val, adj_val = float(row["R Square"]), float(row["Adjusted R Square"])
+        lines.append(f"- Konstruk endogen {row['Konstruk Endogen']} memperoleh nilai R² sebesar {r2_val:.4f} (Adjusted R² = {adj_val:.4f}), yang berarti variabel prediktor mampu menjelaskan {r2_val*100:.2f}% variasi {row['Konstruk Endogen']} dan termasuk kategori {row['Kategori (Hair)'].lower()} (Hair et al., 2017).")
+    lines.append("")
+
+    lines.append("c. Effect Size (f²)")
+    for _, row in f2_df.iterrows():
+        lines.append(f"- Pengaruh {row['Prediktor']} terhadap {row['Endogen']} memiliki nilai f² sebesar {float(row['f²']):.4f}, yang tergolong kategori {row['Kategori (Hair/Cohen)'].lower()} menurut kriteria Hair et al. (2017).")
+    lines.append("")
+
+    lines.append("d. Predictive Relevance (Q²)")
+    for _, row in q2_df.iterrows():
+        q_val = float(row["Q² (Blindfolding/LOO)"])
+        q_ket = "lebih besar dari 0 sehingga model memiliki predictive relevance dan mampu merekonstruksi nilai observasi dengan baik" if q_val > 0 else "tidak lebih besar dari 0 sehingga model belum memiliki predictive relevance"
+        lines.append(f"- Konstruk endogen {row['Konstruk Endogen']} memiliki nilai Q² sebesar {q_val:.4f} ({q_ket}) (Hair et al., 2017).")
+    lines.append("")
+
+    lines.append("3. PENGUJIAN HIPOTESIS (PATH COEFFICIENT & BOOTSTRAPPING)")
+    for _, row in direct_df.iterrows():
+        beta, stdev, t_stat, p_val = float(row["Original Sample"]), float(row["STDEV"]), float(row["T-Stat"]), float(row["P-Value"])
+        arah = "positif" if beta >= 0 else "negatif"
+        sig_ket = "signifikan (p < 0,05)" if p_val < 0.05 else "tidak signifikan (p ≥ 0,05)"
+        lines.append(f"- Jalur {row['Jalur']} menunjukkan koefisien jalur (Original Sample) sebesar {beta:.4f} (arah {arah}) dengan STDEV = {stdev:.4f}, T-statistic = {t_stat:.4f}, dan P-value = {p_val:.4f}. Dengan demikian, pengaruh langsung tersebut dinyatakan {sig_ket} (Hair et al., 2017).")
+    lines.append("")
+
+    if mode_analisis in ("Mediasi", "Mediasi & Moderasi"):
+        lines.append("4. ANALISIS MEDIASI (INDIRECT & SPECIFIC INDIRECT EFFECT)")
+        if med_df.empty:
+            lines.append("- Tidak ditemukan rantai jalur mediasi (minimal 3 konstruk berurutan, misalnya X1 -> M -> Y).")
+        else:
+            for _, row in med_df.iterrows():
+                ie, p_val, t_stat = float(row["Indirect Effect"]), float(row["P-Value"]), float(row["T-Stat"])
+                sig_ket = "signifikan (p < 0,05)" if p_val < 0.05 else "tidak signifikan (p ≥ 0,05)"
+                lines.append(f"- Jalur {row['Jalur']} ({row['Jenis Efek']}) memiliki nilai efek tidak langsung sebesar {ie:.4f} (efek langsung c' = {row['Direct (c\')']}), T-statistic = {t_stat:.4f}, dan P-value = {p_val:.4f}. Hasil ini dinyatakan {sig_ket} dengan klasifikasi {row['Tipologi']} (Hair et al., 2017).")
+        lines.append("")
+
+    if mode_analisis in ("Moderasi", "Mediasi & Moderasi"):
+        lines.append("5. ANALISIS MODERASI & SIMPLE SLOPE PLOT")
+        if mod_df.empty:
+            lines.append("- Belum ada jalur moderasi yang diuji (format: Z * X -> Y).")
+        else:
+            for _, row in mod_df.iterrows():
+                b_int, p_val, t_stat = float(row["Moderation Effect"]), float(row["P-Value"]), float(row["T-Stat"])
+                arah = "memperkuat" if b_int >= 0 else "memperlemah"
+                sig_ket = "signifikan (p < 0,05)" if p_val < 0.05 else "tidak signifikan (p ≥ 0,05)"
+                lines.append(f"- Efek interaksi {row['Efek Moderasi']} memperoleh koefisien sebesar {b_int:.4f} (T-statistic = {t_stat:.4f}, P-value = {p_val:.4f}), sehingga dinyatakan {sig_ket} dengan kecenderungan {arah} hubungan antar variabel. Nilai R² berubah dari {float(row['R² Awal']):.4f} menjadi {float(row['R² + Moderasi']):.4f} (f² moderasi = {float(row['f² Moderasi']):.4f}). Bentuk perubahan kemiringan pada kondisi moderator rendah (-1 SD), rata-rata, dan tinggi (+1 SD) dapat dilihat pada Simple Slope Plot (Hair et al., 2017).")
+        lines.append("")
+
+    lines.append("DAFTAR PUSTAKA")
+    lines.append("- Hair, J. F., Jr., Hult, G. T. M., Ringle, C. M., & Sarstedt, M. (2017). A primer on partial least squares structural equation modeling (PLS-SEM) (2nd ed.). SAGE Publications.")
+    lines.append("- Hair, J. F., Jr., Sarstedt, M., Hopkins, L., & Kuppelwieser, V. G. (2014). Partial least squares structural equation modeling (PLS-SEM): An emerging tool in business research. European Business Review, 26(2), 106–121.")
+    return "\n".join(lines)
 
 with st.sidebar:
     if isinstance(logo_img, Image.Image):
@@ -454,7 +682,7 @@ with st.sidebar:
     seed = st.number_input("Random seed", 1, 999999, 42)
 
 if uploaded is None:
-    st.info("Unggah file `.xlsx`, `.xls`, atau `.csv` di panel kiri untuk memulai.")
+    st.info("Unggah file `.xlsx`, `.xls`, atau `.csv` di panel kiri untuk memulai analisis TopSEM.")
     st.stop()
 
 df = pd.read_csv(uploaded) if uploaded.name.lower().endswith(".csv") else pd.read_excel(uploaded)
@@ -547,9 +775,7 @@ for ch in chains:
     se, t_val, p_val, ci_l, ci_h, status = summarize_boot(ind_eff, boot_med[tuple(ch)])
     d_key = (ch[0], ch[-1])
     d_beta = res["betas"].get(d_key)
-    d_sig = False
-    if d_beta is not None:
-        d_sig = summarize_boot(d_beta, boot_betas.get(d_key, []))[2] < 0.05
+    d_sig = summarize_boot(d_beta, boot_betas.get(d_key, []))[2] < 0.05 if d_beta is not None else False
     m_sig = p_val < 0.05
     tipologi = "Partial Mediation" if (m_sig and d_sig) else ("Full Mediation" if m_sig else "No Mediation")
     med_rows.append({
@@ -595,6 +821,23 @@ for m_var, x_var, y_var in moderations:
     })
 mod_df = pd.DataFrame(mod_rows)
 
+# Kartu KPI ringkasan
+n_ind = len(res["outer_df"])
+n_sig = int((direct_df["P-Value"] < 0.05).sum()) if not direct_df.empty else 0
+max_vif = float(res["vif_df"]["Inner VIF"].max()) if not res["vif_df"].empty else 0.0
+k1, k2, k3, k4 = st.columns(4)
+for col, lbl, val in [
+    (k1, "Responden", f"{len(df_num)}"),
+    (k2, "Konstruk / Indikator", f"{len(constructs)} / {n_ind}"),
+    (k3, "Jalur Signifikan", f"{n_sig} / {len(direct_df)}"),
+    (k4, "Inner VIF Maks.", f"{max_vif:.2f}"),
+]:
+    col.markdown(
+        f'<div class="topsem-card"><div class="label">{lbl}</div><div class="value">{val}</div></div>',
+        unsafe_allow_html=True,
+    )
+st.write("")
+
 tab_names = ["Kerangka Diagram", "Outer Model", "Inner Model", "Bootstrapping"]
 if mode_analisis in ("Mediasi", "Mediasi & Moderasi"):
     tab_names.append("Mediasi")
@@ -613,8 +856,8 @@ with tabs[i]:
     fig.savefig(svg_buf, format="svg", bbox_inches="tight")
     plt.close(fig)
     d1, d2 = st.columns(2)
-    d1.download_button("⬇️ PNG", png_buf.getvalue(), "topsem_kerangka.png", "image/png")
-    d2.download_button("⬇️ SVG", svg_buf.getvalue(), "topsem_kerangka.svg", "image/svg+xml")
+    d1.download_button("⬇️ Unduh Kerangka (PNG)", png_buf.getvalue(), "topsem_kerangka.png", "image/png")
+    d2.download_button("⬇️ Unduh Kerangka (SVG)", svg_buf.getvalue(), "topsem_kerangka.svg", "image/svg+xml")
 i += 1
 
 with tabs[i]:
@@ -667,12 +910,14 @@ if mode_analisis in ("Moderasi", "Mediasi & Moderasi"):
     i += 1
 
 with tabs[i]:
-    htmt_ok = (res["htmt_df"].to_numpy(dtype=float) - np.eye(len(constructs)) < 0.90).all()
-    vif_ok = (res["vif_df"]["Inner VIF"] < 5.0).all() if not res["vif_df"].empty else True
-    q2_ok = (res["q2_df"]["Q² (Blindfolding/LOO)"] > 0).all() if not res["q2_df"].empty else True
-    st.markdown(f"- **Outer Model:** HTMT {'< 0,90 (validitas diskriminan terpenuhi)' if htmt_ok else 'memiliki nilai >= 0,90 (perlu evaluasi)'}.")
-    st.markdown(f"- **Inner Model:** Inner VIF {'< 5 (bebas multikolinearitas)' if vif_ok else '>= 5 (ada indikasi multikolinearitas)'}; Q² {'seluruhnya > 0 (memiliki predictive relevance)' if q2_ok else 'ada yang <= 0'}.")
-    st.markdown("- **Mediasi & Moderasi:** Rujuk tabel *Specific Indirect Effect*, *Moderation Effect*, dan *Simple Slope Plot* untuk menafsirkan arah serta signifikansi (p < 0,05).")
+    report_text = build_hair_report(len(df_num), mode_analisis, res, direct_df, med_df, mod_df)
+    st.text_area("Draf Narasi Lengkap Setiap Hasil (Siap Disalin)", value=report_text, height=500)
+    st.download_button(
+        "⬇️ Unduh Draf Laporan (.txt)",
+        data=report_text.encode("utf-8"),
+        file_name="draf_laporan_topsem_hair.txt",
+        mime="text/plain",
+    )
 
 out_buf = io.BytesIO()
 with pd.ExcelWriter(out_buf, engine="openpyxl") as writer:
