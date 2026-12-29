@@ -1,969 +1,663 @@
 import io
+import itertools
 import numpy as np
 import pandas as pd
 import streamlit as st
-from scipy.stats import norm
+from scipy import stats
+import matplotlib.pyplot as plt
+import matplotlib.patches as mpatches
 
-st.set_page_config(
-    page_title="SmartPLS Analyzer v0.3 (Hair et al.)",
-    page_icon="🌿",
-    layout="wide",
-)
+st.set_page_config(page_title="TopPls", page_icon="🌿", layout="wide")
 
-# Tema bersih & modern bernuansa Hijau Matcha
-st.markdown(
-    """
-    <style>
-    .block-container { padding-top: 1.8rem; max-width: 1400px; }
-    h1, h2, h3 { color: #2d472c; }
-    [data-testid="stMetric"] {
-        background: #f2f7ee;
-        border: 1px solid #d5e5cc;
-        padding: 14px 16px;
-        border-radius: 12px;
-    }
-    [data-testid="stMetricLabel"] { color: #4a6b48; font-weight: 600; }
-    [data-testid="stMetricValue"] { color: #223821; }
-    .stButton > button[kind="primary"] {
-        background-color: #4f772d;
-        border-color: #4f772d;
-        color: #ffffff;
-        font-weight: 600;
-        border-radius: 10px;
-    }
-    .stButton > button[kind="primary"]:hover {
-        background-color: #3f6123;
-        border-color: #3f6123;
-    }
-    .small-note { color: #5c6f5a; font-size: 0.88rem; }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
+st.title("🌿 TopPls")
+st.caption("PLS-SEM Web App • Acuan Hair et al. (2024/2027) • Mode Mediasi & Moderasi + Kerangka Visual")
 
-st.title("🌿 SmartPLS Analyzer v0.3")
-st.caption(
-    "PLS-SEM Web App • Acuan Hair et al. (2024/2027) & SmartPLS 4 • Lengkap dengan Mediasi & Moderasi"
-)
-st.info(
-    "Mendukung model reflektif (Mode A): Outer Loading, Cronbach's Alpha, "
-    "CR (ρa & ρc), AVE, HTMT, Fornell-Larcker, Inner VIF, R² & Adjusted R², "
-    "f², Bootstrapping, **Uji Mediasi (Specific Indirect Effects & Tipologi Hair et al.)**, "
-    "serta **Uji Moderasi (Two-Stage Approach)**."
-)
-
-
-# ---------------------------------------------------------------------------
-# Utilitas Data & Parsing Model
-# ---------------------------------------------------------------------------
-def read_file(upload):
-    name = upload.name.lower()
-    if name.endswith(".csv"):
-        return pd.read_csv(upload)
-    return pd.read_excel(upload)
-
-
-def standardize(df):
-    x = df.astype(float).copy()
-    sd = x.std(ddof=0).replace(0, np.nan)
-    return (x - x.mean()) / sd
-
-
-def _std_vec(v):
-    sd = np.std(v)
-    return (v - np.mean(v)) / (sd if sd > 0 else 1.0)
-
-
-def parse_constructs(text, columns):
+# ---------------- Helper Parsers ----------------
+def parse_constructs(text: str, available_cols: list[str]) -> dict[str, list[str]]:
     constructs = {}
-    errors = []
-    for line in text.splitlines():
-        line = line.strip()
-        if not line or line.startswith("#"):
+    col_set = set(available_cols)
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line or ":" not in line:
             continue
-        if ":" not in line:
-            errors.append(f"Format konstruk tidak valid: {line}")
-            continue
-        name, items = line.split(":", 1)
+        name, items_str = line.split(":", 1)
         name = name.strip()
-        indicators = [x.strip() for x in items.replace(";", ",").split(",") if x.strip()]
-        if not name or len(indicators) < 2:
-            errors.append(f"{name or line}: minimal dua indikator diperlukan.")
-        missing = [x for x in indicators if x not in columns]
-        if missing:
-            errors.append(f"{name}: kolom tidak ditemukan: {', '.join(missing)}")
-        if name in constructs:
-            errors.append(f"Nama konstruk duplikat: {name}")
-        constructs[name] = indicators
-    return constructs, errors
+        items = [c.strip() for c in items_str.split(",") if c.strip() and c.strip() in col_set]
+        if name and items:
+            constructs[name] = items
+    return constructs
 
-
-def parse_paths(text, names):
-    paths, errors = [], []
-    for line in text.splitlines():
-        line = line.strip()
-        if not line or line.startswith("#"):
+def parse_paths(text: str, construct_names: list[str]) -> list[tuple[str, str]]:
+    c_set = set(construct_names)
+    paths = []
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line or "->" not in line:
             continue
-        if "->" not in line:
-            errors.append(f"Format jalur tidak valid: {line}")
+        src, dst = [p.strip() for p in line.split("->", 1)]
+        if src in c_set and dst in c_set and src != dst:
+            paths.append((src, dst))
+    return list(dict.fromkeys(paths))
+
+def parse_moderations(text: str, construct_names: list[str]) -> list[tuple[str, str, str]]:
+    c_set = set(construct_names)
+    mods = []
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line or "->" not in line or "*" not in line:
             continue
-        a, b = [x.strip() for x in line.split("->", 1)]
-        if a not in names or b not in names or a == b:
-            errors.append(f"Jalur {line}: pastikan kedua konstruk ada dan tidak sama.")
-        elif (a, b) not in paths:
-            paths.append((a, b))
-    return paths, errors
+        left, dst = [p.strip() for p in line.split("->", 1)]
+        parts = [p.strip() for p in left.split("*", 1)]
+        if len(parts) == 2:
+            m_var, x_var = parts[0], parts[1]
+            if m_var in c_set and x_var in c_set and dst in c_set:
+                mods.append((m_var, x_var, dst))
+    return list(dict.fromkeys(mods))
 
+def standardize(arr: np.ndarray) -> np.ndarray:
+    std = np.std(arr, axis=0, ddof=1)
+    std = np.where(std == 0, 1.0, std)
+    return (arr - np.mean(arr, axis=0)) / std
 
-def parse_moderations(text, names):
-    """Parse baris moderasi dengan format: M * X -> Y"""
-    mods, errors = [], []
-    for line in text.splitlines():
-        line = line.strip()
-        if not line or line.startswith("#"):
-            continue
-        if "->" not in line or "*" not in line:
-            errors.append(f"Format moderasi tidak valid (gunakan 'M * X -> Y'): {line}")
-            continue
-        lhs, target = [x.strip() for x in line.split("->", 1)]
-        parts = [x.strip() for x in lhs.split("*", 1)]
-        if len(parts) != 2:
-            errors.append(f"Format interaksi tidak valid: {line}")
-            continue
-        mod, iv = parts
-        if mod not in names or iv not in names or target not in names:
-            errors.append(f"Moderasi {line}: pastikan konstruk '{mod}', '{iv}', dan '{target}' sudah didefinisikan.")
-        elif mod == iv or mod == target or iv == target:
-            errors.append(f"Moderasi {line}: moderator, independen, dan dependen harus berbeda.")
-        elif (mod, iv, target) not in mods:
-            mods.append((mod, iv, target))
-    return mods, errors
+def pls_outer_inner(df_num: pd.DataFrame, constructs: dict[str, list[str]], paths: list[tuple[str, str]], max_iter=300, tol=1e-7):
+    names = list(constructs.keys())
+    X_blocks = {k: standardize(df_num[v].to_numpy(dtype=float)) for k, v in constructs.items()}
+    weights = {k: np.ones((v.shape[1], 1)) / np.sqrt(v.shape[1]) for k, v in X_blocks.items()}
+    scores = {k: standardize(X_blocks[k] @ weights[k]) for k in names}
 
+    adj = {k: [] for k in names}
+    for src, dst in paths:
+        adj[src].append(dst)
+        adj[dst].append(src)
 
-# ---------------------------------------------------------------------------
-# Algoritma PLS-SEM (Mode A) + Mediasi + Moderasi (Two-Stage)
-# ---------------------------------------------------------------------------
-def _ols_fit(X_mat, y_vec):
-    A = np.column_stack([np.ones(len(y_vec)), X_mat])
-    beta = np.linalg.lstsq(A, y_vec, rcond=None)[0]
-    fitted = A @ beta
-    ss_res = np.sum((y_vec - fitted) ** 2)
-    ss_tot = np.sum((y_vec - y_vec.mean()) ** 2)
-    r2_val = float(1.0 - ss_res / ss_tot) if ss_tot > 0 else 0.0
-    return beta[1:], r2_val
-
-
-def find_indirect_paths(paths, max_len=4):
-    """Temukan seluruh jalur tidak langsung (mediasi) dari grafik berarah."""
-    adj = {}
-    for a, b in paths:
-        adj.setdefault(a, []).append(b)
-    indirect = []
-
-    def dfs(node, trail):
-        if len(trail) > max_len + 1:
-            return
-        if len(trail) >= 3:
-            indirect.append(tuple(trail))
-        for nxt in adj.get(node, []):
-            if nxt not in trail:
-                dfs(nxt, trail + [nxt])
-
-    for start in list(adj.keys()):
-        dfs(start, [start])
-    return indirect
-
-
-def compute_indirect_effects(path_values, indirect_paths):
-    effects = {}
-    for chain in indirect_paths:
-        prod = 1.0
-        for i in range(len(chain) - 1):
-            prod *= path_values.get((chain[i], chain[i + 1]), 0.0)
-        effects[chain] = float(prod)
-    return effects
-
-
-def estimate_pls(data, constructs, paths, max_iter=300, tol=1e-7):
-    names = list(constructs)
-    indicators = [i for v in constructs.values() for i in v]
-    X = standardize(data[indicators]).to_numpy()
-    blocks, start = {}, 0
-    for name, cols in constructs.items():
-        blocks[name] = list(range(start, start + len(cols)))
-        start += len(cols)
-
-    # Inisialisasi skor konstruk
-    scores = {}
-    for name, idx in blocks.items():
-        block = X[:, idx]
-        scores[name] = _std_vec(block.mean(axis=1))
-
-    incoming = {n: [a for a, b in paths if b == n] for n in names}
-    outgoing = {n: [b for a, b in paths if a == n] for n in names}
-
-    # Iterasi Mode A dengan inner proxy
     for _ in range(max_iter):
-        old = np.column_stack([scores[n] for n in names])
-        for n in names:
-            neighbors = incoming[n] + outgoing[n]
+        prev_scores = {k: scores[k].copy() for k in names}
+        inner_proxies = {}
+        for k in names:
+            neighbors = adj[k]
             if not neighbors:
-                continue
-            proxy = np.zeros(X.shape[0])
-            for other in neighbors:
-                proxy += scores[other]
-            if np.std(proxy) == 0:
-                continue
-            proxy = _std_vec(proxy)
-            idx = blocks[n]
-            w = np.array([np.corrcoef(X[:, j], proxy)[0, 1] for j in idx])
-            w = np.nan_to_num(w)
-            if np.linalg.norm(w) == 0:
-                w = np.ones(len(idx))
-            w = w / np.linalg.norm(w)
-            scores[n] = _std_vec(X[:, idx] @ w)
-        new = np.column_stack([scores[n] for n in names])
-        if np.max(np.abs(new - old)) < tol:
+                inner_proxies[k] = scores[k]
+            else:
+                S_nb = np.hstack([scores[nb] for nb in neighbors])
+                corr = np.corrcoef(scores[k].ravel(), S_nb, rowvar=False)[0, 1:]
+                signs = np.where(np.isnan(corr) | (corr == 0), 1.0, np.sign(corr))
+                inner_proxies[k] = (S_nb @ signs.reshape(-1, 1))
+        new_scores = {}
+        for k in names:
+            w = X_blocks[k].T @ inner_proxies[k]
+            norm = np.linalg.norm(w)
+            w = w / norm if norm > 0 else weights[k]
+            weights[k] = w
+            s = X_blocks[k] @ w
+            new_scores[k] = standardize(s)
+        diff = max(np.max(np.abs(new_scores[k] - prev_scores[k])) for k in names)
+        scores = new_scores
+        if diff < tol:
             break
 
-    # Orientasi tanda skor konstruk searah rata-rata indikator
-    weights = {}
-    for n, idx in blocks.items():
-        avg = X[:, idx].mean(axis=1)
-        sign = -1.0 if np.corrcoef(scores[n], avg)[0, 1] < 0 else 1.0
-        scores[n] *= sign
-        raw_w = np.array([np.corrcoef(X[:, j], scores[n])[0, 1] for j in idx])
-        raw_w = np.nan_to_num(raw_w)
-        norm_w = np.linalg.norm(raw_w)
-        weights[n] = raw_w / norm_w if norm_w > 0 else np.ones(len(idx)) / np.sqrt(len(idx))
-
-    score_df = pd.DataFrame(scores)
-
-    # Outer loadings
     loadings = {}
-    for n, idx in blocks.items():
-        for j in idx:
-            loadings[(n, indicators[j])] = float(np.corrcoef(scores[n], X[:, j])[0, 1])
+    outer_rows = []
+    rel_rows = []
+    ave_map = {}
 
-    # Path coefficients, R², dan Adjusted R²
-    path_values, r2, r2_adj = {}, {}, {}
-    n_obs = len(score_df)
-    for target in names:
-        preds = incoming[target]
+    for k in names:
+        blk = X_blocks[k]
+        sc = scores[k].ravel()
+        cols = constructs[k]
+        l_vec = []
+        for idx, col in enumerate(cols):
+            r = np.corrcoef(blk[:, idx], sc)[0, 1]
+            r = 0.0 if np.isnan(r) else float(r)
+            l_vec.append(r)
+            outer_rows.append({
+                "Konstruk": k,
+                "Indikator": col,
+                "Outer Loading": round(r, 4),
+                "Status (Hair >=0.70)": "Valid" if abs(r) >= 0.70 else ("Pertimbangkan (0.40-0.69)" if abs(r) >= 0.40 else "Drop (<0.40)")
+            })
+        l_arr = np.array(l_vec)
+        loadings[k] = l_arr
+
+        m = len(cols)
+        ave = float(np.mean(l_arr ** 2))
+        ave_map[k] = ave
+
+        corr_mat = np.corrcoef(blk, rowvar=False) if m > 1 else np.array([[1.0]])
+        sum_r = float(np.sum(corr_mat))
+        alpha = float((m / (m - 1)) * (1.0 - m / sum_r)) if (m > 1 and sum_r != 0) else 1.0
+        alpha = float(np.clip(alpha, -1.0, 1.0))
+
+        e_var = np.maximum(1.0 - (l_arr ** 2), 1e-6)
+        w_vec = weights[k].ravel()
+        cr_c = float(((np.sum(w_vec * l_arr)) ** 2) / (((np.sum(w_vec * l_arr)) ** 2) + np.sum((w_vec ** 2) * e_var))) if m > 1 else 1.0
+
+        # rho_A (Dijkstra-Henseler)
+        if m > 1:
+            w_hat = w_vec.reshape(-1, 1)
+            denom = float((w_hat.T @ (corr_mat - np.diag(np.diag(corr_mat))) @ w_hat)[0, 0])
+            num = float((w_hat.T @ (w_hat @ w_hat.T - np.diag(np.diag(w_hat @ w_hat.T))) @ w_hat)[0, 0])
+            rho_a = float(np.clip(num / denom, 0.0, 1.0)) if denom != 0 else cr_c
+        else:
+            rho_a = 1.0
+
+        rel_rows.append({
+            "Konstruk": k,
+            "Jumlah Indikator": m,
+            "Cronbach's Alpha": round(alpha, 4),
+            "CR (rho_a)": round(rho_a, 4),
+            "CR (rho_c)": round(cr_c, 4),
+            "AVE": round(ave, 4),
+            "Status Reliabilitas & AVE": "Memenuhi" if (cr_c >= 0.70 and ave >= 0.50) else "Periksa"
+        })
+
+    # HTMT
+    htmt_df = pd.DataFrame(index=names, columns=names, dtype=float)
+    for a, b in itertools.product(names, names):
+        if a == b:
+            htmt_df.loc[a, b] = 1.0
+            continue
+        A = X_blocks[a]
+        B = X_blocks[b]
+        cross = np.abs(np.corrcoef(A.T, B.T)[:A.shape[1], A.shape[1]:])
+        mean_cross = float(np.mean(cross))
+        corr_A = np.corrcoef(A, rowvar=False) if A.shape[1] > 1 else np.array([[1.0]])
+        corr_B = np.corrcoef(B, rowvar=False) if B.shape[1] > 1 else np.array([[1.0]])
+        mask_A = ~np.eye(corr_A.shape[0], dtype=bool)
+        mask_B = ~np.eye(corr_B.shape[0], dtype=bool)
+        mean_A = float(np.mean(np.abs(corr_A[mask_A]))) if np.any(mask_A) else 1.0
+        mean_B = float(np.mean(np.abs(corr_B[mask_B]))) if np.any(mask_B) else 1.0
+        denom = np.sqrt(max(mean_A * mean_B, 1e-9))
+        htmt_df.loc[a, b] = round(mean_cross / denom, 4)
+
+    # Fornell-Larcker
+    score_mat = np.column_stack([scores[k].ravel() for k in names])
+    fl_df = pd.DataFrame(np.corrcoef(score_mat, rowvar=False), index=names, columns=names)
+    for k in names:
+        fl_df.loc[k, k] = np.sqrt(max(ave_map[k], 0.0))
+    fl_df = fl_df.round(4)
+
+    # Structural regressions, R2, f2, Inner VIF
+    preds_by_dst = {k: [] for k in names}
+    for src, dst in paths:
+        preds_by_dst[dst].append(src)
+
+    betas = {}
+    r2_rows = []
+    vif_rows = []
+    f2_map = {}
+
+    for dst in names:
+        preds = preds_by_dst[dst]
         if not preds:
             continue
-        A = score_df[preds].to_numpy()
-        y = score_df[target].to_numpy()
-        coef, r2_val = _ols_fit(A, y)
-        for p, c in zip(preds, coef):
-            path_values[(p, target)] = float(c)
-        r2[target] = r2_val
-        k = len(preds)
-        r2_adj[target] = (
-            float(1.0 - (1.0 - r2_val) * (n_obs - 1) / (n_obs - k - 1))
-            if n_obs > k + 1
-            else np.nan
+        y = scores[dst].ravel()
+        X = np.column_stack([scores[p].ravel() for p in preds])
+        X_des = np.column_stack([np.ones(len(y)), X])
+        coef, _, _, _ = np.linalg.lstsq(X_des, y, rcond=None)
+        y_hat = X_des @ coef
+        ss_res = float(np.sum((y - y_hat) ** 2))
+        ss_tot = float(np.sum((y - np.mean(y)) ** 2))
+        r2 = 1.0 - ss_res / ss_tot if ss_tot > 0 else 0.0
+        n_obs, k_pred = len(y), len(preds)
+        adj_r2 = 1.0 - (1.0 - r2) * (n_obs - 1) / max(n_obs - k_pred - 1, 1)
+
+        r2_rows.append({
+            "Konstruk Endogen": dst,
+            "R Square": round(r2, 4),
+            "Adjusted R Square": round(adj_r2, 4),
+            "Kategori (Hair)": "Substansial (>=0.75)" if r2 >= 0.75 else ("Moderat (>=0.50)" if r2 >= 0.50 else ("Lemah (>=0.25)" if r2 >= 0.25 else "Sangat Lemah"))
+        })
+
+        for i, p in enumerate(preds):
+            betas[(p, dst)] = float(coef[i + 1])
+            # Inner VIF
+            if k_pred > 1:
+                others = np.column_stack([np.ones(len(y))] + [X[:, j] for j in range(k_pred) if j != i])
+                xp = X[:, i]
+                c_p, _, _, _ = np.linalg.lstsq(others, xp, rcond=None)
+                r2_p = 1.0 - np.sum((xp - others @ c_p) ** 2) / max(np.sum((xp - np.mean(xp)) ** 2), 1e-9)
+                vif = 1.0 / max(1.0 - r2_p, 1e-6)
+            else:
+                vif = 1.0
+            vif_rows.append({
+                "Prediktor": p,
+                "Endogen": dst,
+                "Inner VIF": round(float(vif), 4),
+                "Status (<3 Ideal)": "Ideal" if vif < 3 else ("Waspada (3-5)" if vif <= 5 else "Kolinearitas (>5)")
+            })
+            # f2
+            X_red = np.column_stack([np.ones(len(y))] + [X[:, j] for j in range(k_pred) if j != i])
+            c_red, _, _, _ = np.linalg.lstsq(X_red, y, rcond=None)
+            r2_excl = 1.0 - np.sum((y - X_red @ c_red) ** 2) / max(ss_tot, 1e-9)
+            f2 = (r2 - r2_excl) / max(1.0 - r2, 1e-6)
+            f2_map[(p, dst)] = float(f2)
+
+    return {
+        "scores": scores,
+        "outer_df": pd.DataFrame(outer_rows),
+        "rel_df": pd.DataFrame(rel_rows),
+        "htmt_df": htmt_df,
+        "fl_df": fl_df,
+        "vif_df": pd.DataFrame(vif_rows),
+        "r2_df": pd.DataFrame(r2_rows),
+        "betas": betas,
+        "f2_map": f2_map,
+        "preds_by_dst": preds_by_dst,
+    }
+
+def find_mediation_chains(paths: list[tuple[str, str]], max_hops: int = 3) -> list[list[str]]:
+    adj = {}
+    for s, d in paths:
+        adj.setdefault(s, []).append(d)
+    chains = []
+    for start in adj:
+        stack = [[start]]
+        while stack:
+            cur = stack.pop()
+            if 3 <= len(cur) <= max_hops + 1:
+                chains.append(cur)
+            if len(cur) <= max_hops:
+                for nxt in adj.get(cur[-1], []):
+                    if nxt not in cur:
+                        stack.append(cur + [nxt])
+    return chains
+
+def draw_smartpls_diagram(constructs: dict[str, list[str]], paths: list[tuple[str, str]], betas: dict, r2_df: pd.DataFrame):
+    names = list(constructs.keys())
+    r2_lookup = dict(zip(r2_df["Konstruk Endogen"], r2_df["R Square"])) if not r2_df.empty else {}
+
+    # Layout otomatis berdasarkan topologi (X -> M/Z -> Y)
+    in_deg = {k: 0 for k in names}
+    out_deg = {k: 0 for k in names}
+    for s, d in paths:
+        out_deg[s] += 1
+        in_deg[d] += 1
+
+    exogenous = [k for k in names if in_deg[k] == 0]
+    endogenous_only = [k for k in names if out_deg[k] == 0 and in_deg[k] > 0]
+    mediators = [k for k in names if k not in exogenous and k not in endogenous_only]
+
+    layers = [grp for grp in [exogenous, mediators, endogenous_only] if grp]
+    if not layers:
+        layers = [names]
+
+    fig, ax = plt.subplots(figsize=(13, max(7, 1.3 * max(len(v) for v in constructs.values()))))
+    ax.set_xlim(0, 100)
+    ax.set_ylim(0, 100)
+    ax.axis("off")
+
+    positions = {}
+    n_layers = len(layers)
+    for li, grp in enumerate(layers):
+        x = 18 if n_layers == 1 else 18 + li * (64 / (n_layers - 1))
+        ys = np.linspace(82, 18, len(grp)) if len(grp) > 1 else [50]
+        for name, y in zip(grp, ys):
+            positions[name] = (x, float(y))
+
+    # Gambar indikator kuning & panah keluar
+    for name, inds in constructs.items():
+        cx, cy = positions[name]
+        m = len(inds)
+        spread = min(34.0, max(12.0, m * 3.1))
+        y_vals = np.linspace(cy + spread / 2, cy - spread / 2, m) if m > 1 else [cy]
+        side = -1 if cx > 65 else (1 if cx < 35 else -1)
+
+        for ind, iy in zip(inds, y_vals):
+            ix = cx + side * 14.5
+            ax.annotate(
+                "",
+                xy=(ix + (3.2 if side < 0 else -3.2), iy),
+                xytext=(cx + side * 4.2, cy),
+                arrowprops=dict(arrowstyle="-|>", color="#222222", lw=1.0, shrinkA=0, shrinkB=0),
+                zorder=1,
+            )
+            box = mpatches.FancyBboxPatch(
+                (ix - 4.2 if side < 0 else ix - 3.2, iy - 1.4),
+                7.4,
+                2.8,
+                boxstyle="round,pad=0.15,rounding_size=0.3",
+                facecolor="#FFF200",
+                edgecolor="#D4C200",
+                linewidth=0.8,
+                zorder=3,
+            )
+            ax.add_patch(box)
+            ax.text(
+                ix - 0.5 if side < 0 else ix + 0.5,
+                iy,
+                f"{ind} ORD",
+                ha="center",
+                va="center",
+                fontsize=6.5,
+                fontweight="bold",
+                color="#111111",
+                zorder=4,
+            )
+
+    # Gambar panah struktural antar konstruk
+    for src, dst in paths:
+        sx, sy = positions[src]
+        dx, dy = positions[dst]
+        vec = np.array([dx - sx, dy - sy], dtype=float)
+        dist = np.linalg.norm(vec)
+        if dist == 0:
+            continue
+        unit = vec / dist
+        start = (sx + unit[0] * 4.8, sy + unit[1] * 4.8)
+        end = (dx - unit[0] * 4.8, dy - unit[1] * 4.8)
+        ax.annotate(
+            "",
+            xy=end,
+            xytext=start,
+            arrowprops=dict(arrowstyle="-|>", color="#111111", lw=1.9, mutation_scale=14),
+            zorder=2,
         )
+        beta = betas.get((src, dst))
+        if beta is not None:
+            mx, my = (start[0] + end[0]) / 2, (start[1] + end[1]) / 2
+            ax.text(
+                mx,
+                my + 2.4,
+                f"β={beta:.2f}",
+                ha="center",
+                va="center",
+                fontsize=8,
+                fontweight="bold",
+                color="#0F172A",
+                bbox=dict(boxstyle="round,pad=0.15", facecolor="white", edgecolor="#CBD5E1", alpha=0.92),
+                zorder=5,
+            )
 
-    return score_df, loadings, weights, path_values, r2, r2_adj
+    # Gambar lingkaran biru konstruk
+    for name in names:
+        cx, cy = positions[name]
+        circle = mpatches.Circle((cx, cy), radius=4.6, facecolor="#1D9BF0", edgecolor="#0B6FB5", linewidth=1.5, zorder=4)
+        ax.add_patch(circle)
+        ax.text(cx, cy, "ORD", ha="center", va="center", fontsize=7.5, fontweight="bold", color="#0F172A", zorder=5)
+        r2_txt = f" (R²={r2_lookup[name]:.2f})" if name in r2_lookup else ""
+        ax.text(cx, cy - 6.8, f"{name}{r2_txt}", ha="center", va="top", fontsize=8.5, fontweight="bold", color="#111111", zorder=5)
 
+    plt.tight_layout()
+    return fig
 
-def estimate_moderations_two_stage(score_df, paths, moderations):
-    """
-    Two-Stage Approach (Hair et al. 2024/2027 & SmartPLS 4):
-    Stage 1: menggunakan skor konstruk terstandardisasi.
-    Stage 2: menambahkan interaction term (M * X) ke model regresi target (Y).
-    """
-    results = {}
-    incoming = {}
-    for a, b in paths:
-        incoming.setdefault(b, []).append(a)
-
-    for mod, iv, target in moderations:
-        preds = list(dict.fromkeys(incoming.get(target, []) + [mod, iv]))
-        inter_vec = _std_vec(score_df[mod].to_numpy() * score_df[iv].to_numpy())
-        X_main = score_df[preds].to_numpy()
-        y_vec = score_df[target].to_numpy()
-
-        _, r2_main = _ols_fit(X_main, y_vec)
-        X_full = np.column_stack([X_main, inter_vec])
-        beta_full, r2_full = _ols_fit(X_full, y_vec)
-
-        inter_coef = float(beta_full[-1])
-        denom = 1.0 - r2_full
-        f2_mod = float((r2_full - r2_main) / denom) if denom > 0 else np.nan
-        results[(mod, iv, target)] = {
-            "coef": inter_coef,
-            "r2_main": r2_main,
-            "r2_full": r2_full,
-            "f2": f2_mod,
-        }
-    return results
-
-
-# ---------------------------------------------------------------------------
-# Metrik Outer Model (Hair et al. 2024/2027)
-# ---------------------------------------------------------------------------
-def compute_reliability(data, constructs, loadings, weights):
-    rows = []
-    for c, inds in constructs.items():
-        lam = np.array([loadings[(c, i)] for i in inds], dtype=float)
-        ave = float(np.mean(lam ** 2))
-        sum_lam_sq = float(np.sum(lam) ** 2)
-        err_var = float(np.sum(1.0 - lam ** 2))
-        cr_c = sum_lam_sq / (sum_lam_sq + err_var) if (sum_lam_sq + err_var) > 0 else np.nan
-
-        # Dijkstra-Henseler rho_A
-        S = np.corrcoef(data[inds].astype(float).to_numpy(), rowvar=False)
-        w = weights[c]
-        ww = np.outer(w, w)
-        off_mask = ~np.eye(len(inds), dtype=bool)
-        denom = float(np.sum(ww[off_mask]))
-        num = float(np.sum(S[off_mask]))
-        if denom > 0 and num > 0:
-            rho_a = float(np.clip((w @ w) ** 2 * (num / denom), 0.0, 1.0))
-        else:
-            rho_a = np.nan
-
-        # Cronbach's Alpha
-        vals = data[inds].astype(float)
-        k = len(inds)
-        item_var = vals.var(axis=0, ddof=1).sum()
-        total_var = vals.sum(axis=1).var(ddof=1)
-        alpha = float((k / (k - 1)) * (1.0 - item_var / total_var)) if k > 1 and total_var else np.nan
-
-        if ave >= 0.50 and alpha >= 0.70 and cr_c >= 0.70:
-            status = "Perhatian (ρc > 0.95 redundan)" if cr_c > 0.95 else "Valid & Reliabel"
-        else:
-            status = "Perlu Evaluasi"
-
-        rows.append([c, len(inds), alpha, rho_a, cr_c, ave, status])
-
-    return pd.DataFrame(
-        rows,
-        columns=[
-            "Konstruk",
-            "Indikator",
-            "Cronbach Alpha",
-            "CR (ρa)",
-            "CR (ρc)",
-            "AVE",
-            "Status (Hair et al.)",
-        ],
-    )
-
-
-def compute_htmt(data, constructs):
-    names = list(constructs)
-    corr_full = data.astype(float).corr().abs()
-    htmt_mat = pd.DataFrame(index=names, columns=names, dtype=float)
-    for i, c1 in enumerate(names):
-        for j, c2 in enumerate(names):
-            if i == j:
-                htmt_mat.loc[c1, c2] = np.nan
-                continue
-            inds1, inds2 = constructs[c1], constructs[c2]
-            hetero = corr_full.loc[inds1, inds2].to_numpy().mean()
-            mono1 = corr_full.loc[inds1, inds1].to_numpy()
-            mono2 = corr_full.loc[inds2, inds2].to_numpy()
-            m1_vals = mono1[~np.eye(len(inds1), dtype=bool)]
-            m2_vals = mono2[~np.eye(len(inds2), dtype=bool)]
-            mean_m1 = m1_vals.mean() if len(m1_vals) else 1.0
-            mean_m2 = m2_vals.mean() if len(m2_vals) else 1.0
-            denom = np.sqrt(mean_m1 * mean_m2)
-            htmt_mat.loc[c1, c2] = float(hetero / denom) if denom > 0 else np.nan
-    return htmt_mat
-
-
-def compute_fornell_larcker(score_df, rel_df):
-    names = list(score_df.columns)
-    corr = score_df.corr().copy()
-    ave_map = dict(zip(rel_df["Konstruk"], rel_df["AVE"]))
-    for c in names:
-        corr.loc[c, c] = np.sqrt(ave_map[c]) if ave_map[c] >= 0 else np.nan
-    return corr
-
-
-# ---------------------------------------------------------------------------
-# Metrik Inner Model: VIF & f² (Effect Size)
-# ---------------------------------------------------------------------------
-def compute_inner_vif(score_df, paths):
-    names = list(score_df.columns)
-    incoming = {n: [a for a, b in paths if b == n] for n in names}
-    rows = []
-    for target, preds in incoming.items():
-        if len(preds) == 1:
-            rows.append([preds[0], target, 1.0, "Ideal (≤ 3.00)"])
-        elif len(preds) > 1:
-            for p in preds:
-                others = [o for o in preds if o != p]
-                _, r2_aux = _ols_fit(score_df[others].to_numpy(), score_df[p].to_numpy())
-                vif = float(1.0 / (1.0 - r2_aux)) if r2_aux < 1.0 else np.inf
-                if vif <= 3.0:
-                    status = "Ideal (≤ 3.00)"
-                elif vif <= 5.0:
-                    status = "Evaluasi (3.01–5.00)"
-                else:
-                    status = "Kritis (> 5.00)"
-                rows.append([p, target, vif, status])
-    return pd.DataFrame(rows, columns=["Prediktor", "Endogen", "Inner VIF", "Status (Hair et al.)"])
-
-
-def compute_f2(score_df, paths, r2):
-    names = list(score_df.columns)
-    incoming = {n: [a for a, b in paths if b == n] for n in names}
-    f2_map = {}
-    for target, preds in incoming.items():
-        r2_inc = r2.get(target, 0.0)
-        denom = 1.0 - r2_inc
-        for p in preds:
-            others = [o for o in preds if o != p]
-            r2_exc = 0.0 if not others else _ols_fit(score_df[others].to_numpy(), score_df[target].to_numpy())[1]
-            f2_map[(p, target)] = float((r2_inc - r2_exc) / denom) if denom > 0 else np.nan
-    return f2_map
-
-
-def classify_mediation(ind_coef, ind_sig, dir_coef, dir_sig):
-    """Klasifikasi tipologi mediasi menurut Hair et al. (Zhao, Lynch, & Chen, 2010)."""
-    if ind_sig:
-        if dir_sig:
-            if (ind_coef * dir_coef) > 0:
-                return "Complementary Partial Mediation"
-            return "Competitive Partial Mediation"
-        return "Indirect-Only (Full Mediation)"
-    else:
-        if dir_sig:
-            return "Direct-Only (No Mediation)"
-        return "No-Effect (No Mediation)"
-
-
-# ---------------------------------------------------------------------------
-# Pewarnaan Bersyarat (Hijau Matcha / Kuning / Merah)
-# ---------------------------------------------------------------------------
-def color_loading(val):
-    if pd.isna(val):
-        return ""
-    if val >= 0.708:
-        return "background-color: #dcfce7; color: #166534; font-weight: 600;"
-    if val >= 0.40:
-        return "background-color: #fef9c3; color: #854d0e;"
-    return "background-color: #fee2e2; color: #991b1b; font-weight: 600;"
-
-
-def color_htmt(val):
-    if pd.isna(val):
-        return "background-color: #f3f4f6; color: #9ca3af;"
-    if val <= 0.85:
-        return "background-color: #dcfce7; color: #166534;"
-    if val <= 0.90:
-        return "background-color: #fef9c3; color: #854d0e;"
-    return "background-color: #fee2e2; color: #991b1b; font-weight: 600;"
-
-
-def color_vif(val):
-    if pd.isna(val):
-        return ""
-    if val <= 3.0:
-        return "background-color: #dcfce7; color: #166534;"
-    if val <= 5.0:
-        return "background-color: #fef9c3; color: #854d0e;"
-    return "background-color: #fee2e2; color: #991b1b; font-weight: 600;"
-
-
-def color_pvalue(val):
-    if pd.isna(val):
-        return ""
-    if val <= 0.05:
-        return "background-color: #dcfce7; color: #166534; font-weight: 600;"
-    return "background-color: #fee2e2; color: #991b1b;"
-
-
-# ---------------------------------------------------------------------------
-# Sidebar Pengaturan
-# ---------------------------------------------------------------------------
+# ---------------- Sidebar Controls ----------------
 with st.sidebar:
     st.header("⚙️ Pengaturan Analisis")
-    st.write("1. Unggah tabulasi data")
-    uploaded = st.file_uploader("Pilih file Excel atau CSV", type=["xlsx", "xls", "csv"])
-    st.divider()
-    st.write("2. Pengaturan Bootstrapping")
-    boot_n = st.select_slider(
-        "Jumlah subsampel", options=[500, 1000, 2000, 5000], value=1000
-    )
-    tail_type = st.radio("Jenis uji hipotesis", ["Two-tailed (2 arah)", "One-tailed (1 arah)"])
-    seed = st.number_input("Random seed", min_value=1, max_value=999999, value=2026)
-    st.caption("Hair et al. menyarankan 5.000 subsampel untuk publikasi jurnal/disertasi.")
 
+    st.subheader("0. Pilih Mode Analisis (Wajib)")
+    mode_analisis = st.radio(
+        "Pilih pendekatan sebelum menjalankan PLS-SEM:",
+        ["Mediasi", "Moderasi", "Mediasi & Moderasi"],
+        index=0,
+        help="Pilih Mediasi untuk memastikan tabel & uji efek tidak langsung ditampilkan."
+    )
+
+    st.subheader("1. Unggah tabulasi data")
+    uploaded = st.file_uploader("Pilih file Excel atau CSV", type=["xlsx", "xls", "csv"])
+
+    st.subheader("2. Pengaturan Bootstrapping")
+    n_boot = st.slider("Jumlah subsampel", min_value=200, max_value=5000, value=1000, step=100)
+    tail_mode = st.radio("Jenis uji hipotesis", ["Two-tailed (2 arah)", "One-tailed (1 arah)"], index=0)
+    seed = st.number_input("Random seed", min_value=1, max_value=999999, value=42)
 
 if uploaded is None:
-    st.markdown("### Mulai dengan mengunggah tabulasi penelitian")
-    st.markdown(
-        "Format ideal: satu baris per responden dan satu kolom per indikator (misalnya `X1.1`, `M1`, `Y1`, `Z1`)."
-    )
-    sample = pd.DataFrame(
-        {
-            "Responden": [1, 2, 3, 4],
-            "X1.1": [5, 4, 4, 3],
-            "X1.2": [4, 4, 5, 3],
-            "M1": [4, 5, 4, 3],
-            "M2": [5, 4, 4, 3],
-            "Y1": [4, 5, 3, 4],
-            "Y2": [5, 4, 4, 3],
-        }
-    )
-    st.dataframe(sample, use_container_width=True, hide_index=True)
+    st.info("Unggah file `.xlsx`, `.xls`, atau `.csv` di panel kiri untuk memulai.")
     st.stop()
 
-try:
-    raw = read_file(uploaded)
-except Exception as e:
-    st.error(f"File tidak dapat dibaca: {e}")
+df = pd.read_csv(uploaded) if uploaded.name.lower().endswith(".csv") else pd.read_excel(uploaded)
+num_cols = [c for c in df.columns if pd.api.types.is_numeric_dtype(df[c])]
+if len(num_cols) < 2:
+    st.error("Data harus memiliki minimal 2 kolom numerik indikator.")
     st.stop()
 
-st.subheader("1. Pemeriksaan Data")
-c1, c2, c3, c4 = st.columns(4)
-c1.metric("Jumlah baris", f"{len(raw):,}")
-c2.metric("Jumlah kolom", f"{len(raw.columns):,}")
-c3.metric("Data kosong", f"{int(raw.isna().sum().sum()):,}")
-c4.metric("Kolom numerik", f"{len(raw.select_dtypes(include=np.number).columns):,}")
-st.dataframe(raw.head(10), use_container_width=True)
+df_num = df[num_cols].dropna().copy()
+st.success(f"Data terbaca: **{len(df_num)} baris** × **{len(num_cols)} indikator numerik** • Mode aktif: **{mode_analisis}**")
 
-numeric_cols = list(raw.select_dtypes(include=np.number).columns)
-non_numeric = [c for c in raw.columns if c not in numeric_cols]
-if non_numeric:
-    st.warning("Kolom non-numerik tidak digunakan sebagai indikator: " + ", ".join(map(str, non_numeric)))
-
-st.subheader("2. Spesifikasi Model (Konstruk, Jalur & Moderasi)")
-col_left, col_mid, col_right = st.columns(3)
-with col_left:
-    construct_text = st.text_area(
-        "Definisi konstruk (NAMA: ind1, ind2, ...)",
-        value="X1: X1.1, X1.2, X1.3\nY: Y1, Y2, Y3",
-        height=140,
-    )
-with col_mid:
-    path_text = st.text_area(
-        "Hubungan struktural (A -> B)\n(Mediasi terdeteksi otomatis jika ada rantai A -> M -> B)",
-        value="X1 -> Y",
-        height=140,
-    )
-with col_right:
+col_a, col_b, col_c = st.columns(3)
+with col_a:
+    default_constructs = "\n".join([
+        f"X1: {', '.join(num_cols[:min(2, len(num_cols))])}",
+        f"M: {', '.join(num_cols[min(2, len(num_cols)):min(4, len(num_cols))])}" if len(num_cols) > 2 else "M: ",
+        f"Y: {', '.join(num_cols[min(4, len(num_cols)):])}" if len(num_cols) > 4 else f"Y: {num_cols[-1]}",
+    ])
+    construct_text = st.text_area("Definisi Konstruk (NAMA: ind1, ind2)", value=default_constructs, height=140)
+with col_b:
+    default_paths = "X1 -> M\nM -> Y\nX1 -> Y" if mode_analisis != "Moderasi" else "X1 -> Y"
+    path_text = st.text_area("Jalur Struktural (A -> B)", value=default_paths, height=140)
+with col_c:
+    mod_disabled = (mode_analisis == "Mediasi")
     mod_text = st.text_area(
-        "Hubungan moderasi opsional (M * X -> Y)",
-        value="",
-        placeholder="Contoh:\nZ * X1 -> Y",
+        "Moderasi (Z * X -> Y)",
+        value="" if mod_disabled else "M * X1 -> Y",
         height=140,
+        disabled=mod_disabled,
+        help="Aktif jika memilih Moderasi atau Mediasi & Moderasi."
     )
 
-constructs, c_errors = parse_constructs(construct_text, raw.columns)
-paths, p_errors = parse_paths(path_text, constructs.keys())
-moderations, m_errors = parse_moderations(mod_text, constructs.keys())
-if c_errors or p_errors or m_errors:
-    for e in c_errors + p_errors + m_errors:
-        st.error(e)
+run_btn = st.button("🚀 Jalankan TopPls", type="primary")
+if not run_btn:
     st.stop()
 
-all_indicators = [i for v in constructs.values() for i in v]
-if len(all_indicators) != len(set(all_indicators)):
-    st.error("Satu indikator digunakan pada lebih dari satu konstruk. Periksa definisi konstruk.")
+constructs = parse_constructs(construct_text, num_cols)
+paths = parse_paths(path_text, list(constructs.keys()))
+moderations = [] if mode_analisis == "Mediasi" else parse_moderations(mod_text, list(constructs.keys()))
+
+if len(constructs) < 2 or not paths:
+    st.error("Pastikan minimal 2 konstruk valid dan minimal 1 jalur struktural `A -> B` terisi.")
     st.stop()
 
-model_data = raw[all_indicators].apply(pd.to_numeric, errors="coerce")
-missing_count = int(model_data.isna().sum().sum())
-if missing_count:
-    st.warning(f"Ditemukan {missing_count} sel kosong/non-numerik. Baris dihapus secara listwise.")
-    model_data = model_data.dropna()
-if len(model_data) < 10:
-    st.error("Data valid kurang dari 10 baris.")
-    st.stop()
-if any(model_data[c].nunique() < 2 for c in all_indicators):
-    st.error("Ada indikator bernilai konstan sehingga tidak dapat dianalisis.")
-    st.stop()
+res = pls_outer_inner(df_num, constructs, paths)
+chains = find_mediation_chains(paths, max_hops=3)
 
-indirect_chains = find_indirect_paths(paths)
-st.write(
-    f"**Ringkasan Model:** {len(constructs)} konstruk • {len(all_indicators)} indikator • "
-    f"{len(paths)} jalur langsung • {len(indirect_chains)} jalur mediasi • "
-    f"{len(moderations)} interaksi moderasi • **n = {len(model_data)}** responden"
-)
+# Bootstrapping
+rng = np.random.default_rng(int(seed))
+n_obs = len(df_num)
+boot_betas = {p: [] for p in paths}
+boot_med = {tuple(ch): [] for ch in chains}
+boot_mod = {m: [] for m in moderations}
 
-if st.button("🚀 Jalankan PLS-SEM + Mediasi & Moderasi", type="primary", use_container_width=True):
-    with st.spinner(f"Mengestimasi model dan bootstrapping ({boot_n} subsampel)..."):
-        try:
-            scores, loadings, weights, path_values, r2, r2_adj = estimate_pls(
-                model_data, constructs, paths
-            )
-            rel_df = compute_reliability(model_data, constructs, loadings, weights)
-            htmt_df = compute_htmt(model_data, constructs)
-            fl_df = compute_fornell_larcker(scores, rel_df)
-            vif_df = compute_inner_vif(scores, paths)
-            f2_map = compute_f2(scores, paths, r2)
+for _ in range(int(n_boot)):
+    idx = rng.integers(0, n_obs, size=n_obs)
+    b_res = pls_outer_inner(df_num.iloc[idx], constructs, paths, max_iter=100, tol=1e-5)
+    for p in paths:
+        if p in b_res["betas"]:
+            boot_betas[p].append(b_res["betas"][p])
+    for ch in chains:
+        val = 1.0
+        ok = True
+        for hop in range(len(ch) - 1):
+            key = (ch[hop], ch[hop + 1])
+            if key not in b_res["betas"]:
+                ok = False
+                break
+            val *= b_res["betas"][key]
+        if ok:
+            boot_med[tuple(ch)].append(val)
+    for m_var, x_var, y_var in moderations:
+        s_m = b_res["scores"][m_var].ravel()
+        s_x = b_res["scores"][x_var].ravel()
+        s_y = b_res["scores"][y_var].ravel()
+        inter = s_m * s_x
+        X_m = np.column_stack([np.ones(n_obs), s_x, s_m, inter])
+        coef_m, _, _, _ = np.linalg.lstsq(X_m, s_y, rcond=None)
+        boot_mod[(m_var, x_var, y_var)].append(float(coef_m[3]))
 
-            indirect_effects = compute_indirect_effects(path_values, indirect_chains)
-            mod_results = estimate_moderations_two_stage(scores, paths, moderations) if moderations else {}
+def summarize_boot(orig_val, samples):
+    arr = np.array(samples, dtype=float)
+    if len(arr) == 0:
+        return 0.0, 0.0, 1.0, 0.0, 0.0, "Tidak tersedia"
+    se = float(np.std(arr, ddof=1))
+    t_val = float(orig_val / se) if se > 1e-12 else 0.0
+    if tail_mode.startswith("Two-tailed"):
+        p_val = float(2 * (1 - stats.t.cdf(abs(t_val), df=max(n_obs - 1, 1))))
+        sig = p_val < 0.05
+    else:
+        p_val = float(1 - stats.t.cdf(t_val, df=max(n_obs - 1, 1)))
+        sig = p_val < 0.05
+    ci_low, ci_high = np.percentile(arr, [2.5, 97.5])
+    return se, t_val, p_val, float(ci_low), float(ci_high), ("Signifikan" if sig else "Tidak Signifikan")
 
-            loading_rows = []
-            for c, inds in constructs.items():
-                for i in inds:
-                    val = loadings[(c, i)]
-                    if val >= 0.708:
-                        st_lbl = "Valid (≥ 0.708)"
-                    elif val >= 0.40:
-                        st_lbl = "Evaluasi (0.40–0.707)"
-                    else:
-                        st_lbl = "Lemah (< 0.40)"
-                    loading_rows.append([c, i, val, st_lbl])
-            loading_df = pd.DataFrame(
-                loading_rows, columns=["Konstruk", "Indikator", "Outer Loading", "Status"]
-            )
+# Tabel Direct
+direct_rows = []
+for src, dst in paths:
+    beta = res["betas"].get((src, dst), 0.0)
+    se, t_val, p_val, ci_l, ci_h, status = summarize_boot(beta, boot_betas[(src, dst)])
+    direct_rows.append({
+        "Jalur": f"{src} -> {dst}",
+        "Beta": round(beta, 4),
+        "Std. Error": round(se, 4),
+        "T-Stat": round(t_val, 4),
+        "P-Value": round(p_val, 4),
+        "CI 2.5%": round(ci_l, 4),
+        "CI 97.5%": round(ci_h, 4),
+        "f²": round(res["f2_map"].get((src, dst), 0.0), 4),
+        "Keputusan": status
+    })
+direct_df = pd.DataFrame(direct_rows)
 
-            # Bootstrapping (Direct, Indirect/Mediasi, dan Moderasi Two-Stage)
-            rng = np.random.default_rng(int(seed))
-            boot_direct = {p: [] for p in path_values}
-            boot_indirect = {ch: [] for ch in indirect_chains}
-            boot_mod = {m: [] for m in moderations}
-            n_obs = len(model_data)
+# Tabel Mediasi
+med_rows = []
+for ch in chains:
+    ind_eff = 1.0
+    for hop in range(len(ch) - 1):
+        ind_eff *= res["betas"].get((ch[hop], ch[hop + 1]), 0.0)
+    se, t_val, p_val, ci_l, ci_h, status = summarize_boot(ind_eff, boot_med[tuple(ch)])
+    direct_key = (ch[0], ch[-1])
+    direct_sig = False
+    if direct_key in res["betas"]:
+        d_beta = res["betas"][direct_key]
+        _, _, d_p, _, _, _ = summarize_boot(d_beta, boot_betas.get(direct_key, []))
+        direct_sig = d_p < 0.05
+    med_sig = p_val < 0.05
+    if med_sig and direct_sig:
+        tipologi = "Partial Mediation (Komplementer/Kompetitif)"
+    elif med_sig and not direct_sig:
+        tipologi = "Full Mediation"
+    else:
+        tipologi = "No Mediation"
+    med_rows.append({
+        "Jalur Mediasi": " -> ".join(ch),
+        "Indirect Effect": round(ind_eff, 4),
+        "Std. Error": round(se, 4),
+        "T-Stat": round(t_val, 4),
+        "P-Value": round(p_val, 4),
+        "CI 2.5%": round(ci_l, 4),
+        "CI 97.5%": round(ci_h, 4),
+        "Keputusan": status,
+        "Tipologi (Hair et al.)": tipologi
+    })
+med_df = pd.DataFrame(med_rows)
 
-            for _ in range(int(boot_n)):
-                ix = rng.integers(0, n_obs, n_obs)
-                s_data = model_data.iloc[ix].reset_index(drop=True)
-                try:
-                    b_scores, _, _, bp, _, _ = estimate_pls(s_data, constructs, paths, max_iter=150)
-                    for p in boot_direct:
-                        boot_direct[p].append(bp.get(p, np.nan))
-                    for ch in indirect_chains:
-                        prod = 1.0
-                        for i in range(len(ch) - 1):
-                            prod *= bp.get((ch[i], ch[i + 1]), np.nan)
-                        boot_indirect[ch].append(prod)
-                    if moderations:
-                        b_mod = estimate_moderations_two_stage(b_scores, paths, moderations)
-                        for m in moderations:
-                            boot_mod[m].append(b_mod[m]["coef"])
-                except Exception:
-                    for p in boot_direct:
-                        boot_direct[p].append(np.nan)
-                    for ch in indirect_chains:
-                        boot_indirect[ch].append(np.nan)
-                    for m in moderations:
-                        boot_mod[m].append(np.nan)
+# Tabel Moderasi
+mod_rows = []
+for m_var, x_var, y_var in moderations:
+    s_m = res["scores"][m_var].ravel()
+    s_x = res["scores"][x_var].ravel()
+    s_y = res["scores"][y_var].ravel()
+    inter = s_m * s_x
+    X_base = np.column_stack([np.ones(n_obs), s_x, s_m])
+    X_full = np.column_stack([np.ones(n_obs), s_x, s_m, inter])
+    c_base, _, _, _ = np.linalg.lstsq(X_base, s_y, rcond=None)
+    c_full, _, _, _ = np.linalg.lstsq(X_full, s_y, rcond=None)
+    r2_base = 1.0 - np.sum((s_y - X_base @ c_base) ** 2) / max(np.sum((s_y - np.mean(s_y)) ** 2), 1e-9)
+    r2_full = 1.0 - np.sum((s_y - X_full @ c_full) ** 2) / max(np.sum((s_y - np.mean(s_y)) ** 2), 1e-9)
+    f2_mod = (r2_full - r2_base) / max(1.0 - r2_full, 1e-6)
+    beta_inter = float(c_full[3])
+    se, t_val, p_val, ci_l, ci_h, status = summarize_boot(beta_inter, boot_mod[(m_var, x_var, y_var)])
+    mod_rows.append({
+        "Efek Moderasi": f"{m_var} * {x_var} -> {y_var}",
+        "Beta Interaksi": round(beta_inter, 4),
+        "Std. Error": round(se, 4),
+        "T-Stat": round(t_val, 4),
+        "P-Value": round(p_val, 4),
+        "CI 2.5%": round(ci_l, 4),
+        "CI 97.5%": round(ci_h, 4),
+        "R² Awal": round(float(r2_base), 4),
+        "R² + Moderasi": round(float(r2_full), 4),
+        "f² Moderasi": round(float(f2_mod), 4),
+        "Keputusan": status
+    })
+mod_df = pd.DataFrame(mod_rows)
 
-            is_one_tailed = tail_type.startswith("One")
+# ---------------- Tabs ----------------
+tabs = ["Kerangka Diagram", "Outer Model", "HTMT & FL", "Inner Model & Bootstrapping"]
+if mode_analisis in ("Mediasi", "Mediasi & Moderasi"):
+    tabs.append("Uji Mediasi")
+if mode_analisis in ("Moderasi", "Mediasi & Moderasi"):
+    tabs.append("Uji Moderasi")
 
-            def _stats(est, raw_vals):
-                vals = np.array(raw_vals, dtype=float)
-                vals = vals[np.isfinite(vals)]
-                se = float(np.std(vals, ddof=1)) if len(vals) > 1 else np.nan
-                tval = abs(est / se) if se and np.isfinite(se) else np.nan
-                if np.isfinite(tval):
-                    pval = float(1.0 - norm.cdf(tval)) if is_one_tailed else float(2.0 * (1.0 - norm.cdf(tval)))
-                else:
-                    pval = np.nan
-                lo, hi = np.quantile(vals, [0.025, 0.975]) if len(vals) else (np.nan, np.nan)
-                sig = bool(np.isfinite(pval) and pval <= 0.05)
-                return se, tval, pval, lo, hi, sig
+rendered_tabs = st.tabs(tabs)
+tab_idx = 0
 
-            # 1) Direct Effects
-            direct_stats_map = {}
-            path_rows = []
-            for p, est in path_values.items():
-                se, tval, pval, lo, hi, sig = _stats(est, boot_direct[p])
-                direct_stats_map[p] = (est, sig)
-                f2_val = f2_map.get(p, np.nan)
-                if pd.isna(f2_val):
-                    f2_lbl = "—"
-                elif f2_val >= 0.35:
-                    f2_lbl = "Besar (≥ 0.35)"
-                elif f2_val >= 0.15:
-                    f2_lbl = "Sedang (0.15–0.34)"
-                elif f2_val >= 0.02:
-                    f2_lbl = "Kecil (0.02–0.14)"
-                else:
-                    f2_lbl = "Tidak berdampak (< 0.02)"
-                keputusan = "Signifikan (p ≤ 0.05)" if sig else "Tidak signifikan"
-                path_rows.append(
-                    [p[0], p[1], est, se, tval, pval, lo, hi, f2_val, f2_lbl, keputusan]
-                )
+with rendered_tabs[tab_idx]:
+    fig = draw_smartpls_diagram(constructs, paths, res["betas"], res["r2_df"])
+    st.pyplot(fig, use_container_width=True)
+    png_buf = io.BytesIO()
+    fig.savefig(png_buf, format="png", dpi=220, bbox_inches="tight")
+    svg_buf = io.BytesIO()
+    fig.savefig(svg_buf, format="svg", bbox_inches="tight")
+    plt.close(fig)
+    c1, c2 = st.columns(2)
+    c1.download_button("⬇️ Unduh Kerangka (PNG)", png_buf.getvalue(), "toppls_kerangka.png", "image/png")
+    c2.download_button("⬇️ Unduh Kerangka (SVG)", svg_buf.getvalue(), "toppls_kerangka.svg", "image/svg+xml")
+tab_idx += 1
 
-            path_df = pd.DataFrame(
-                path_rows,
-                columns=[
-                    "Dari",
-                    "Ke",
-                    "Koefisien (β)",
-                    "Std. Error",
-                    "T-statistic",
-                    "P-value",
-                    "CI 2.5%",
-                    "CI 97.5%",
-                    "f²",
-                    "Efek f²",
-                    "Keputusan",
-                ],
-            )
+with rendered_tabs[tab_idx]:
+    st.subheader("Outer Loadings")
+    st.dataframe(res["outer_df"], use_container_width=True)
+    st.subheader("Reliabilitas & AVE")
+    st.dataframe(res["rel_df"], use_container_width=True)
+tab_idx += 1
 
-            # 2) Indirect Effects (Mediasi)
-            med_rows = []
-            for ch in indirect_chains:
-                est = indirect_effects[ch]
-                se, tval, pval, lo, hi, ind_sig = _stats(est, boot_indirect[ch])
-                src, dst = ch[0], ch[-1]
-                dir_info = direct_stats_map.get((src, dst))
-                if dir_info is not None:
-                    dir_coef, dir_sig = dir_info
-                    tipe = classify_mediation(est, ind_sig, dir_coef, dir_sig)
-                else:
-                    tipe = "Indirect-Only (Full Mediation)" if ind_sig else "Tidak signifikan (tanpa jalur langsung)"
-                med_rows.append(
-                    [" → ".join(ch), est, se, tval, pval, lo, hi, "Signifikan" if ind_sig else "Tidak signifikan", tipe]
-                )
-            med_df = pd.DataFrame(
-                med_rows,
-                columns=[
-                    "Jalur Mediasi",
-                    "Efek Tidak Langsung",
-                    "Std. Error",
-                    "T-statistic",
-                    "P-value",
-                    "CI 2.5%",
-                    "CI 97.5%",
-                    "Keputusan",
-                    "Tipologi Mediasi (Hair et al.)",
-                ],
-            )
+with rendered_tabs[tab_idx]:
+    st.subheader("HTMT")
+    st.dataframe(res["htmt_df"], use_container_width=True)
+    st.subheader("Fornell-Larcker (diagonal = √AVE)")
+    st.dataframe(res["fl_df"], use_container_width=True)
+tab_idx += 1
 
-            # 3) Moderasi (Two-Stage Approach)
-            mod_rows = []
-            for m in moderations:
-                mod, iv, target = m
-                info = mod_results[m]
-                est = info["coef"]
-                f2_m = info["f2"]
-                se, tval, pval, lo, hi, sig = _stats(est, boot_mod[m])
-                # Threshold f² moderasi (Kenny, 2018 / Hair et al.)
-                if pd.isna(f2_m):
-                    f2_m_lbl = "—"
-                elif f2_m >= 0.025:
-                    f2_m_lbl = "Besar (≥ 0.025)"
-                elif f2_m >= 0.01:
-                    f2_m_lbl = "Sedang (0.01–0.024)"
-                elif f2_m >= 0.005:
-                    f2_m_lbl = "Kecil (0.005–0.009)"
-                else:
-                    f2_m_lbl = "Sangat kecil (< 0.005)"
-                mod_rows.append(
-                    [
-                        f"{mod} * {iv} → {target}",
-                        est,
-                        se,
-                        tval,
-                        pval,
-                        lo,
-                        hi,
-                        info["r2_main"],
-                        info["r2_full"],
-                        f2_m,
-                        f2_m_lbl,
-                        "Memoderasi (p ≤ 0.05)" if sig else "Tidak memoderasi",
-                    ]
-                )
-            mod_df = pd.DataFrame(
-                mod_rows,
-                columns=[
-                    "Interaksi Moderasi",
-                    "Koefisien Interaksi",
-                    "Std. Error",
-                    "T-statistic",
-                    "P-value",
-                    "CI 2.5%",
-                    "CI 97.5%",
-                    "R² Tanpa Interaksi",
-                    "R² Dengan Interaksi",
-                    "f² Moderasi",
-                    "Efek f²",
-                    "Keputusan",
-                ],
-            )
+with rendered_tabs[tab_idx]:
+    st.subheader("R Square")
+    st.dataframe(res["r2_df"], use_container_width=True)
+    st.subheader("Inner VIF")
+    st.dataframe(res["vif_df"], use_container_width=True)
+    st.subheader("Bootstrapping Direct Effects & f²")
+    st.dataframe(direct_df, use_container_width=True)
+tab_idx += 1
 
-            st.session_state["results"] = (
-                rel_df, loading_df, htmt_df, fl_df, vif_df, path_df, med_df, mod_df, r2, r2_adj, scores
-            )
-        except Exception as e:
-            st.error(f"Analisis gagal: {e}")
-
-# ---------------------------------------------------------------------------
-# Tampilan Hasil
-# ---------------------------------------------------------------------------
-if "results" in st.session_state:
-    (
-        rel_df, loading_df, htmt_df, fl_df, vif_df, path_df, med_df, mod_df, r2, r2_adj, scores
-    ) = st.session_state["results"]
-
-    st.divider()
-    st.header("3. Hasil Analisis (Acuan Hair et al. 2024/2027)")
-
-    tab1, tab2, tab3, tab4, tab5, tab6, tab7 = st.tabs(
-        [
-            "Outer Model",
-            "Diskriminan (HTMT & FL)",
-            "Inner Model (VIF & R²)",
-            "Bootstrapping & f²",
-            "Uji Mediasi",
-            "Uji Moderasi",
-            "Skor Konstruk",
-        ]
-    )
-
-    with tab1:
-        st.markdown("#### Outer Loadings")
-        st.dataframe(
-            loading_df.style.format({"Outer Loading": "{:.3f}"}).map(color_loading, subset=["Outer Loading"]),
-            use_container_width=True,
-            hide_index=True,
-        )
-        st.markdown("#### Reliabilitas & Validitas Konvergen")
-        st.dataframe(
-            rel_df.style.format(
-                {"Cronbach Alpha": "{:.3f}", "CR (ρa)": "{:.3f}", "CR (ρc)": "{:.3f}", "AVE": "{:.3f}"}
-            ),
-            use_container_width=True,
-            hide_index=True,
-        )
-        st.caption("Threshold: Outer Loading ≥ 0.708 • Alpha, ρa, ρc ≥ 0.70 (waspada jika > 0.95) • AVE ≥ 0.50.")
-
-    with tab2:
-        st.markdown("#### Heterotrait-Monotrait Ratio (HTMT)")
-        st.dataframe(
-            htmt_df.style.format("{:.3f}", na_rep="—").map(color_htmt),
-            use_container_width=True,
-        )
-        st.caption("Threshold: Hijau ≤ 0.85 (konservatif) • Kuning 0.85–0.90 (konstruk mirip) • Merah > 0.90 (masalah diskriminan).")
-        st.markdown("#### Fornell-Larcker Criterion")
-        st.dataframe(fl_df.style.format("{:.3f}"), use_container_width=True)
-        st.caption("Diagonal adalah akar kuadrat AVE (√AVE), harus lebih besar daripada korelasi antar konstruk di bawahnya.")
-
-    with tab3:
-        st.markdown("#### Inner VIF (Kolinearitas Struktural)")
-        st.dataframe(
-            vif_df.style.format({"Inner VIF": "{:.3f}"}).map(color_vif, subset=["Inner VIF"]),
-            use_container_width=True,
-            hide_index=True,
-        )
-        st.markdown("#### Koefisien Determinasi (R² & Adjusted R²)")
-        r2_rows = []
-        for k, v in r2.items():
-            if v >= 0.75:
-                interp = "Kuat (≥ 0.75)"
-            elif v >= 0.50:
-                interp = "Moderat (0.50–0.74)"
-            elif v >= 0.25:
-                interp = "Lemah (0.25–0.49)"
-            else:
-                interp = "Sangat lemah (< 0.25)"
-            r2_rows.append([k, v, r2_adj.get(k, np.nan), interp])
-        r2_df = pd.DataFrame(r2_rows, columns=["Konstruk Endogen", "R²", "Adjusted R²", "Interpretasi (Hair et al.)"])
-        st.dataframe(
-            r2_df.style.format({"R²": "{:.3f}", "Adjusted R²": "{:.3f}"}),
-            use_container_width=True,
-            hide_index=True,
-        )
-
-    with tab4:
-        st.markdown(f"#### Pengujian Hipotesis Langsung ({boot_n} subsampel • {tail_type})")
-        st.dataframe(
-            path_df.style.format(
-                {
-                    "Koefisien (β)": "{:.4f}",
-                    "Std. Error": "{:.4f}",
-                    "T-statistic": "{:.4f}",
-                    "P-value": "{:.4f}",
-                    "CI 2.5%": "{:.4f}",
-                    "CI 97.5%": "{:.4f}",
-                    "f²": "{:.3f}",
-                }
-            ).map(color_pvalue, subset=["P-value"]),
-            use_container_width=True,
-            hide_index=True,
-        )
-
-    with tab5:
-        st.markdown(f"#### Specific Indirect Effects / Uji Mediasi ({boot_n} subsampel)")
+if mode_analisis in ("Mediasi", "Mediasi & Moderasi"):
+    with rendered_tabs[tab_idx]:
         if med_df.empty:
-            st.info("Tidak ada jalur mediasi yang terdeteksi. Tambahkan jalur berantai (contoh: `X1 -> M` dan `M -> Y`) pada spesifikasi model.")
+            st.warning("Tidak ada rantai mediasi (minimal 3 konstruk berurutan seperti `X1 -> M -> Y`) ditemukan pada Jalur Struktural.")
         else:
-            st.dataframe(
-                med_df.style.format(
-                    {
-                        "Efek Tidak Langsung": "{:.4f}",
-                        "Std. Error": "{:.4f}",
-                        "T-statistic": "{:.4f}",
-                        "P-value": "{:.4f}",
-                        "CI 2.5%": "{:.4f}",
-                        "CI 97.5%": "{:.4f}",
-                    }
-                ).map(color_pvalue, subset=["P-value"]),
-                use_container_width=True,
-                hide_index=True,
-            )
-            st.caption(
-                "Tipologi mengacu pada Hair et al. (Zhao, Lynch, & Chen, 2010): "
-                "Complementary Partial, Competitive Partial, Indirect-Only (Full), Direct-Only, atau No-Effect."
-            )
+            st.dataframe(med_df, use_container_width=True)
+    tab_idx += 1
 
-    with tab6:
-        st.markdown(f"#### Uji Moderasi — Two-Stage Approach ({boot_n} subsampel)")
+if mode_analisis in ("Moderasi", "Mediasi & Moderasi"):
+    with rendered_tabs[tab_idx]:
         if mod_df.empty:
-            st.info("Belum ada hubungan moderasi yang ditentukan. Isi kolom moderasi dengan format `M * X -> Y` (contoh: `Z * X1 -> Y`).")
+            st.warning("Kolom Moderasi masih kosong atau formatnya belum sesuai (`Z * X -> Y`).")
         else:
-            st.dataframe(
-                mod_df.style.format(
-                    {
-                        "Koefisien Interaksi": "{:.4f}",
-                        "Std. Error": "{:.4f}",
-                        "T-statistic": "{:.4f}",
-                        "P-value": "{:.4f}",
-                        "CI 2.5%": "{:.4f}",
-                        "CI 97.5%": "{:.4f}",
-                        "R² Tanpa Interaksi": "{:.3f}",
-                        "R² Dengan Interaksi": "{:.3f}",
-                        "f² Moderasi": "{:.4f}",
-                    }
-                ).map(color_pvalue, subset=["P-value"]),
-                use_container_width=True,
-                hide_index=True,
-            )
-            st.caption(
-                "Threshold f² efek moderasi (Hair et al. / Kenny, 2018): ≥ 0.005 (kecil), ≥ 0.01 (sedang), ≥ 0.025 (besar)."
-            )
+            st.dataframe(mod_df, use_container_width=True)
 
-    with tab7:
-        st.dataframe(scores, use_container_width=True)
+# Export Excel
+out_buf = io.BytesIO()
+with pd.ExcelWriter(out_buf, engine="openpyxl") as writer:
+    res["outer_df"].to_excel(writer, sheet_name="Outer_Loading", index=False)
+    res["rel_df"].to_excel(writer, sheet_name="Reliabilitas_AVE", index=False)
+    res["htmt_df"].to_excel(writer, sheet_name="HTMT")
+    res["fl_df"].to_excel(writer, sheet_name="Fornell_Larcker")
+    res["r2_df"].to_excel(writer, sheet_name="R_Square", index=False)
+    res["vif_df"].to_excel(writer, sheet_name="Inner_VIF", index=False)
+    direct_df.to_excel(writer, sheet_name="Bootstrapping_Direct", index=False)
+    if not med_df.empty:
+        med_df.to_excel(writer, sheet_name="Uji_Mediasi", index=False)
+    if not mod_df.empty:
+        mod_df.to_excel(writer, sheet_name="Uji_Moderasi", index=False)
 
-    # Export Excel Multi-Sheet (10 Sheet Lengkap)
-    out = io.BytesIO()
-    with pd.ExcelWriter(out, engine="openpyxl") as writer:
-        loading_df.to_excel(writer, sheet_name="Outer_Loading", index=False)
-        rel_df.to_excel(writer, sheet_name="Reliabilitas_AVE", index=False)
-        htmt_df.to_excel(writer, sheet_name="HTMT")
-        fl_df.to_excel(writer, sheet_name="Fornell_Larcker")
-        vif_df.to_excel(writer, sheet_name="Inner_VIF", index=False)
-        r2_df.to_excel(writer, sheet_name="R_Square", index=False)
-        path_df.to_excel(writer, sheet_name="Bootstrapping_Direct", index=False)
-        if not med_df.empty:
-            med_df.to_excel(writer, sheet_name="Uji_Mediasi", index=False)
-        if not mod_df.empty:
-            mod_df.to_excel(writer, sheet_name="Uji_Moderasi", index=False)
-        scores.to_excel(writer, sheet_name="Skor_Konstruk", index=False)
-
-    st.download_button(
-        "⬇️ Download Hasil Analisis Lengkap (Excel)",
-        data=out.getvalue(),
-        file_name="hasil_smartpls_analyzer_v03_hair.xlsx",
-        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        use_container_width=True,
-    )
-
-st.divider()
-st.caption(
-    "SmartPLS Analyzer v0.3 • Tema Hijau Matcha • Acuan Hair et al. (2024/2027) & SmartPLS 4 • Mediasi & Moderasi."
+st.download_button(
+    "📥 Unduh Hasil Lengkap (Excel)",
+    data=out_buf.getvalue(),
+    file_name="hasil_toppls_v04.xlsx",
+    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
 )
