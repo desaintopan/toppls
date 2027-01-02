@@ -746,53 +746,281 @@ def build_hair_report(n_obs, mode_analisis, res, direct_df, med_df, mod_df, n_bo
     c_names = list(htmt_df.columns)
 
     lines = [
+        "======================================================================",
+        "LAPORAN HASIL ANALISIS PLS-SEM — TOPSEM",
+        "======================================================================",
+        f"Jumlah Responden (N) : {n_obs}",
+        f"Mode Analisis        : {mode_analisis}",
+        f"Konstruk             : {', '.join(c_names)}",
+        "Acuan Metodologis    : Hair et al. (2017, 2019, 2022)",
+        "",
+        "----------------------------------------------------------------------",
         "1. EVALUASI OUTER MODEL (MODEL PENGUKURAN)",
-        f"Evaluasi model pengukuran pada {n_obs} responden mengikuti pedoman Hair et al. (2017, 2019, 2022).\n",
-        "a. Outer Loading",
+        "----------------------------------------------------------------------",
+        "a. Outer Loading (Validitas Konvergen Tingkat Indikator)",
+        "Kriteria: ≥ 0,708 (ideal / ≥ 0,70 valid); 0,40–0,69 (pertimbangkan jika",
+        "penghapusan menaikkan AVE/CR); < 0,40 (hapus) (Hair et al., 2019, 2022).",
     ]
+
+    valid_ol = 0
+    consider_ol = 0
+    drop_ol = 0
     for _, row in outer_df.iterrows():
         val = float(row["Outer Loading"])
-        ket = "valid (≥ 0,70)" if abs(val) >= 0.70 else ("perlu pertimbangan (0,40–0,70)" if abs(val) >= 0.40 else "hapus (< 0,40)")
-        lines.append(f"- {row['Indikator']} ({row['Konstruk']}): {val:.4f} -> {ket}.")
-    lines.append("\nb. Reliabilitas & AVE")
+        if abs(val) >= 0.70:
+            ket = "VALID (≥ 0,70)"
+            valid_ol += 1
+        elif abs(val) >= 0.40:
+            ket = "PERLU PERTIMBANGAN (0,40–0,69)"
+            consider_ol += 1
+        else:
+            ket = "TIDAK VALID / HAPUS (< 0,40)"
+            drop_ol += 1
+        lines.append(f"  - {row['Indikator']} ({row['Konstruk']}): {val:.4f} -> {ket}")
+    lines.append(
+        f"  Ringkasan: {valid_ol} indikator valid, {consider_ol} perlu pertimbangan, "
+        f"{drop_ol} disarankan hapus dari total {len(outer_df)} indikator."
+    )
+
+    lines.extend([
+        "",
+        "b. Reliabilitas Konsistensi Internal & Convergent Validity (AVE)",
+        "Kriteria: Cronbach's Alpha ≥ 0,70; rho_a ≥ 0,70; Composite Reliability",
+        "(rho_c) ≥ 0,70; AVE ≥ 0,50 (Hair et al., 2019, 2022).",
+    ])
     for _, row in rel_df.iterrows():
-        lines.append(f"- {row['Konstruk']}: Alpha={row['Cronbach\'s Alpha']}, rho_c={row['Composite Reliability (rho_c)']}, AVE={row['AVE']} ({row['Status']}).")
-    lines.append("\nc. HTMT")
+        a_val = float(row["Cronbach's Alpha"])
+        ra_val = float(row["CR (rho_a)"])
+        rc_val = float(row["Composite Reliability (rho_c)"])
+        ave_val = float(row["AVE"])
+        ok_a = "Valid" if a_val >= 0.70 else "Kurang"
+        ok_ra = "Valid" if ra_val >= 0.70 else "Kurang"
+        ok_rc = "Valid" if rc_val >= 0.70 else "Kurang"
+        ok_ave = "Valid" if ave_val >= 0.50 else "Tidak Valid"
+        status_all = "MEMENUHI (VALID & RELIABEL)" if (a_val >= 0.70 and rc_val >= 0.70 and ave_val >= 0.50) else "PERLU EVALUASI"
+        lines.append(
+            f"  - {row['Konstruk']} ({row['Item']} item): "
+            f"Alpha={a_val:.4f} [{ok_a}], rho_a={ra_val:.4f} [{ok_ra}], "
+            f"rho_c={rc_val:.4f} [{ok_rc}], AVE={ave_val:.4f} [{ok_ave}] -> {status_all}"
+        )
+
+    lines.extend([
+        "",
+        "c. Validitas Diskriminan — HTMT (Heterotrait-Monotrait Ratio)",
+        "Kriteria: < 0,85 (konservatif/ketat) untuk konstruk berbeda; < 0,90",
+        "(toleransi/longgar) untuk konstruk mirip; ≥ 0,90 tidak memenuhi",
+        "(Hair et al., 2019, 2022).",
+    ])
+    htmt_fail = []
     for i_idx in range(len(c_names)):
         for j_idx in range(i_idx + 1, len(c_names)):
             c1, c2 = c_names[i_idx], c_names[j_idx]
-            lines.append(f"- {c1} vs {c2}: {float(htmt_df.loc[c1, c2]):.4f}.")
-    lines.append("\nd. Fornell-Larcker")
+            val = float(htmt_df.loc[c1, c2])
+            if val < 0.85:
+                ket = "VALID (< 0,85 - ketat)"
+            elif val < 0.90:
+                ket = "VALID (< 0,90 - toleransi, perlu dicermati)"
+            else:
+                ket = "TIDAK VALID (≥ 0,90 - indikasi tumpang tindih konstruk)"
+                htmt_fail.append(f"{c1} vs {c2} ({val:.4f})")
+            lines.append(f"  - {c1} vs {c2}: {val:.4f} -> {ket}")
+    if htmt_fail:
+        lines.append(
+            "  CATATAN KRITIS HTMT: Pasangan berikut belum memenuhi validitas diskriminan: "
+            f"{', '.join(htmt_fail)}. Periksa redaksi item, redundansi indikator, atau kemungkinan "
+            "konstruk mengukur hal yang sama."
+        )
+    else:
+        lines.append("  Ringkasan: Seluruh pasangan konstruk memenuhi validitas diskriminan HTMT.")
+
+    lines.extend([
+        "",
+        "d. Validitas Diskriminan — Fornell-Larcker Criterion",
+        "Kriteria: Nilai akar kuadrat AVE (√AVE) pada diagonal harus lebih besar",
+        "dari korelasi maksimum konstruk tersebut dengan konstruk lain.",
+    ])
+    fl_fail = []
     for k in c_names:
-        lines.append(f"- {k}: √AVE={float(fl_df.loc[k, k]):.4f}.")
-    lines.append("\ne. Cross Loading")
+        diag_val = float(fl_df.loc[k, k])
+        others = [(k2, float(fl_df.loc[k, k2])) for k2 in c_names if k2 != k]
+        if others:
+            max_other_name, max_other_val = max(others, key=lambda x: abs(x[1]))
+            is_valid = diag_val > abs(max_other_val)
+            ket = (
+                f"VALID (√AVE {diag_val:.4f} > korelasi maks. ke {max_other_name} {max_other_val:.4f})"
+                if is_valid
+                else f"TIDAK VALID (√AVE {diag_val:.4f} ≤ korelasi maks. ke {max_other_name} {max_other_val:.4f})"
+            )
+            if not is_valid:
+                fl_fail.append(k)
+        else:
+            ket = f"√AVE={diag_val:.4f}"
+        lines.append(f"  - {k}: √AVE = {diag_val:.4f} -> {ket}")
+    if fl_fail:
+        lines.append(
+            f"  CATATAN KRITIS FORNELL-LACKER: Konstruk {', '.join(fl_fail)} belum memenuhi kriteria "
+            "validitas diskriminan Fornell-Larcker."
+        )
+    else:
+        lines.append("  Ringkasan: Seluruh konstruk memenuhi kriteria Fornell-Larcker.")
+
+    lines.extend([
+        "",
+        "e. Validitas Diskriminan — Cross Loading",
+        "Kriteria: Loading indikator pada konstruk asalnya harus lebih tinggi",
+        "daripada korelasi silangnya pada seluruh konstruk lain.",
+    ])
+    cl_fail = []
     for _, row in cross_df.iterrows():
         asal = row["Konstruk Asal"]
-        lines.append(f"- {row['Indikator']} ({asal}): {float(row[asal]):.4f}.")
-    lines.append("\n2. EVALUASI INNER MODEL")
+        own_val = float(row[asal])
+        others = [(k2, float(row[k2])) for k2 in c_names if k2 != asal]
+        if others:
+            max_other_name, max_other_val = max(others, key=lambda x: abs(x[1]))
+            is_valid = abs(own_val) > abs(max_other_val)
+            ket = (
+                f"VALID (asal {own_val:.4f} > {max_other_name} {max_other_val:.4f})"
+                if is_valid
+                else f"TIDAK VALID (asal {own_val:.4f} ≤ {max_other_name} {max_other_val:.4f})"
+            )
+            if not is_valid:
+                cl_fail.append(f"{row['Indikator']} ({asal} vs {max_other_name})")
+        else:
+            ket = f"asal {own_val:.4f}"
+        lines.append(f"  - {row['Indikator']} ({asal}): {ket}")
+    if cl_fail:
+        lines.append(
+            f"  CATATAN KRITIS CROSS LOADING: Indikator berikut perlu diperiksa: {', '.join(cl_fail)}."
+        )
+    else:
+        lines.append("  Ringkasan: Seluruh indikator memenuhi kriteria Cross Loading.")
+
+    lines.extend([
+        "",
+        "----------------------------------------------------------------------",
+        "2. EVALUASI INNER MODEL (MODEL STRUKTURAL)",
+        "----------------------------------------------------------------------",
+        "a. Multikolinearitas (Inner VIF)",
+        "Kriteria: < 3,00 (ideal); 3,00–4,99 (aman namun perlu dicermati); ≥ 5,00",
+        "(terindikasi multikolinearitas tinggi) (Hair et al., 2019, 2022).",
+    ])
     for _, row in vif_df.iterrows():
-        lines.append(f"- VIF {row['Prediktor']} -> {row['Endogen']}: {row['Inner VIF']} ({row['Status']}).")
+        v = float(row["Inner VIF"])
+        ket = "IDEAL (< 3,00)" if v < 3.0 else ("AMAN, PERLU DICERMATI (3,00–4,99)" if v < 5.0 else "MULTIKOLINEARITAS TINGGI (≥ 5,00)")
+        lines.append(f"  - {row['Prediktor']} -> {row['Endogen']}: {v:.4f} -> {ket}")
+
+    lines.extend([
+        "",
+        "b. Koefisien Determinasi (R² & Adjusted R²)",
+        "Kriteria (Hair et al., 2019): ≥ 0,75 (substansial); ≥ 0,50 (moderat);",
+        "≥ 0,25 (lemah); < 0,25 (sangat lemah).",
+    ])
     for _, row in r2_df.iterrows():
-        lines.append(f"- R² {row['Konstruk Endogen']}: {row['R Square']} (Adj={row['Adjusted R Square']}).")
+        r2 = float(row["R Square"])
+        adj = float(row["Adjusted R Square"])
+        kat = "Substansial" if r2 >= 0.75 else ("Moderat" if r2 >= 0.50 else ("Lemah" if r2 >= 0.25 else "Sangat Lemah"))
+        lines.append(
+            f"  - {row['Konstruk Endogen']}: R² = {r2:.4f} ({r2*100:.2f}%), "
+            f"Adjusted R² = {adj:.4f} -> {kat}"
+        )
+
+    lines.extend([
+        "",
+        "c. Effect Size (f²)",
+        "Kriteria (Cohen / Hair et al., 2019): ≥ 0,35 (besar); 0,15–0,34 (sedang);",
+        "0,02–0,14 (kecil); < 0,02 (sangat kecil / tidak berefek).",
+    ])
     for _, row in f2_df.iterrows():
-        lines.append(f"- f² {row['Prediktor']} -> {row['Endogen']}: {row['f²']}.")
+        fv = float(row["f²"])
+        kat = "Besar (≥ 0,35)" if fv >= 0.35 else ("Sedang (0,15–0,34)" if fv >= 0.15 else ("Kecil (0,02–0,14)" if fv >= 0.02 else "Sangat Kecil (< 0,02)"))
+        lines.append(f"  - {row['Prediktor']} -> {row['Endogen']}: f² = {fv:.4f} -> {kat}")
+
+    lines.extend([
+        "",
+        "d. Relevansi Prediktif (Q² Blindfolding / Leave-One-Out)",
+        "Kriteria: Q² > 0 menunjukkan model memiliki relevansi prediktif.",
+    ])
     for _, row in q2_df.iterrows():
-        lines.append(f"- Q² {row['Konstruk Endogen']}: {row['Q² (Blindfolding/LOO)']}")
-    lines.append("\n3. PENGUJIAN HIPOTESIS (PATH COEFFICIENT & BOOTSTRAPPING)")
-    lines.append(
-        f"Bootstrapping nonparametrik {n_boot_used} subsampel, uji {tail_label}, random seed {seed_used} "
-        "(Hair et al., 2017; Hair et al., 2022)."
-    )
+        qv = float(row["Q² (Blindfolding/LOO)"])
+        ket = "MEMILIKI RELEVANSI PREDIKTIF (> 0)" if qv > 0 else "TIDAK MEMILIKI RELEVANSI PREDIKTIF (≤ 0)"
+        lines.append(f"  - {row['Konstruk Endogen']}: Q² = {qv:.4f} -> {ket}")
+
+    lines.extend([
+        "",
+        "----------------------------------------------------------------------",
+        "3. PENGUJIAN HIPOTESIS (PATH COEFFICIENT & BOOTSTRAPPING)",
+        "----------------------------------------------------------------------",
+        f"Pengaturan: Bootstrapping nonparametrik {n_boot_used} subsampel, uji {tail_label},",
+        f"random seed {seed_used}, taraf signifikansi α = 0,05 (Hair et al., 2017, 2022).",
+    ])
+    if n_boot_used < 5000:
+        lines.append(
+            f"CATATAN BOOTSTRAPPING: Saat ini masih menggunakan {n_boot_used} subsampel (cocok untuk "
+            "uji coba/pilot). Untuk laporan akhir, disarankan menaikkan ke 5.000 subsampel."
+        )
+    lines.append("")
     for _, row in direct_df.iterrows():
-        lines.append(f"- {row['Jalur']}: beta={row['Original Sample']}, T={row['T-Stat']}, P={row['P-Value']} ({row['Keputusan']}).")
+        beta = float(row["Original Sample"])
+        t_val = float(row["T-Stat"])
+        p_val = float(row["P-Value"])
+        ci_l = float(row["CI 2.5%"])
+        ci_h = float(row["CI 97.5%"])
+        arah = "positif" if beta >= 0 else "negatif"
+        sig_txt = "SIGNIFIKAN (Hipotesis Diterima)" if p_val < 0.05 else "TIDAK SIGNIFIKAN (Hipotesis Ditolak)"
+        lines.append(
+            f"  - {row['Jalur']}: β = {beta:.4f} ({arah}), T = {t_val:.4f}, P = {p_val:.4f}, "
+            f"CI 95% [{ci_l:.4f}; {ci_h:.4f}] -> {sig_txt}"
+        )
+
     if mode_analisis in ("Mediasi", "Mediasi & Moderasi") and not med_df.empty:
-        lines.append("\n4. MEDIASI")
+        lines.extend([
+            "",
+            "----------------------------------------------------------------------",
+            "4. ANALISIS MEDIASI (INDIRECT EFFECT)",
+            "----------------------------------------------------------------------",
+        ])
         for _, row in med_df.iterrows():
-            lines.append(f"- {row['Jalur']}: IE={row['Indirect Effect']}, T={row['T-Stat']}, P={row['P-Value']} ({row['Tipologi']}).")
+            ie = float(row["Indirect Effect"])
+            t_val = float(row["T-Stat"])
+            p_val = float(row["P-Value"])
+            ci_l = float(row["CI 2.5%"])
+            ci_h = float(row["CI 97.5%"])
+            lines.append(
+                f"  - {row['Jalur']} ({row['Jenis Efek']}): Direct c' = {row['Direct (c\')']}, "
+                f"IE = {ie:.4f}, T = {t_val:.4f}, P = {p_val:.4f}, CI 95% [{ci_l:.4f}; {ci_h:.4f}] "
+                f"-> {row['Keputusan']} | Tipologi: {row['Tipologi']}"
+            )
+
     if mode_analisis in ("Moderasi", "Mediasi & Moderasi") and not mod_df.empty:
-        lines.append("\n5. MODERASI")
+        lines.extend([
+            "",
+            "----------------------------------------------------------------------",
+            "5. ANALISIS MODERASI (INTERACTION EFFECT)",
+            "----------------------------------------------------------------------",
+        ])
         for _, row in mod_df.iterrows():
-            lines.append(f"- {row['Efek Moderasi']}: beta={row['Moderation Effect']}, T={row['T-Stat']}, P={row['P-Value']}, f²={row['f² Moderasi']}.")
+            bm = float(row["Moderation Effect"])
+            t_val = float(row["T-Stat"])
+            p_val = float(row["P-Value"])
+            f2m = float(row["f² Moderasi"])
+            lines.append(
+                f"  - {row['Efek Moderasi']}: β = {bm:.4f}, T = {t_val:.4f}, P = {p_val:.4f}, "
+                f"R² awal = {row['R² Awal']} -> R² + moderasi = {row['R² + Moderasi']}, "
+                f"f² moderasi = {f2m:.4f} -> {row['Keputusan']}"
+            )
+
+    lines.extend([
+        "",
+        "======================================================================",
+        "CATATAN KESIMPULAN UMUM",
+        "======================================================================",
+        "Seluruh keputusan validitas dan signifikansi di atas disusun sebagai",
+        "draf awal interpretasi otomatis berdasarkan Hair et al. (2017, 2019, 2022).",
+        "Pastikan setiap temuan kritis (misalnya HTMT ≥ 0,90, Fornell-Larcker,",
+        "Cross Loading, VIF ≥ 3,00, atau subsampel < 5.000) dievaluasi kembali",
+        "sebelum digunakan dalam naskah akhir.",
+    ])
+
     return "\n".join(lines)
 
 with st.sidebar:
