@@ -55,6 +55,17 @@ st.markdown(
         color: #0F172A !important;
     }
 
+    [data-testid="stSidebarCollapsedControl"] button,
+    [data-testid="stSidebarCollapsedControl"] svg,
+    button[kind="headerNoPadding"] {
+        color: #0F172A !important;
+        fill: #0F172A !important;
+        background-color: #FFFFFF !important;
+        border: 1px solid #CBD5E1 !important;
+        border-radius: 8px !important;
+        opacity: 1 !important;
+    }
+
     .stApp {
         background:
             radial-gradient(circle at 10% 8%, rgba(11, 94, 215, 0.12), transparent 36%),
@@ -175,15 +186,25 @@ st.markdown(
     }
 
     /* Alert / Info / Warning / Success / Error */
-    div[data-testid="stAlert"] {
-        background: #FFFFFF !important;
+    [data-testid="stAlert"],
+    [data-testid="stAlert"] > div,
+    [data-testid="stAlertContentInfo"],
+    [data-testid="stNotification"],
+    [class*="stAlert"] {
+        background-color: #EFF6FF !important;
+        background: #EFF6FF !important;
         color: #0F172A !important;
-        border: 1px solid #94A3B8 !important;
+        border: 1px solid #93C5FD !important;
         border-left: 5px solid #0B5ED7 !important;
         border-radius: 14px !important;
     }
-    div[data-testid="stAlert"] * {
+    [data-testid="stAlert"] p,
+    [data-testid="stAlert"] span,
+    [data-testid="stAlert"] div,
+    [data-testid="stNotification"] p,
+    [data-testid="stNotification"] span {
         color: #0F172A !important;
+        -webkit-text-fill-color: #0F172A !important;
         opacity: 1 !important;
     }
 
@@ -206,6 +227,7 @@ st.markdown(
     .topsem-hero-inner h1,
     .topsem-hero-inner p {
         color: #FFFFFF !important;
+        -webkit-text-fill-color: #FFFFFF !important;
     }
 
     /* KPI Card */
@@ -253,6 +275,7 @@ st.markdown(
     }
     div.stButton > button[kind="primary"] * {
         color: #FFFFFF !important;
+        -webkit-text-fill-color: #FFFFFF !important;
     }
     div.stButton > button:not([kind="primary"]):not([data-testid="stBaseButton-secondary"]),
     div.stDownloadButton > button {
@@ -265,6 +288,7 @@ st.markdown(
     div.stButton > button:not([kind="primary"]):not([data-testid="stBaseButton-secondary"]) *,
     div.stDownloadButton > button * {
         color: #0F172A !important;
+        -webkit-text-fill-color: #0F172A !important;
     }
 
     /* Tabs */
@@ -287,6 +311,7 @@ st.markdown(
     }
     button[data-baseweb="tab"][aria-selected="true"] * {
         color: #FFFFFF !important;
+        -webkit-text-fill-color: #FFFFFF !important;
     }
 
     /* Status box */
@@ -297,6 +322,7 @@ st.markdown(
     }
     [data-testid="stStatusWidget"] * {
         color: #0F172A !important;
+        -webkit-text-fill-color: #0F172A !important;
     }
 
     /* Dataframe */
@@ -901,7 +927,14 @@ with st.sidebar:
         )
 
 if uploaded is None:
-    st.info("Unggah file `.xlsx`, `.xls`, atau `.csv` di panel kiri untuk memulai analisis TopSEM.")
+    st.markdown(
+        '<div style="background:#EFF6FF;color:#0F172A;-webkit-text-fill-color:#0F172A;'
+        'border:1px solid #93C5FD;border-left:5px solid #0B5ED7;border-radius:14px;'
+        'padding:14px 18px;font-weight:500;">'
+        'Unggah file <b>.xlsx</b>, <b>.xls</b>, atau <b>.csv</b> di panel kiri untuk memulai analisis TopSEM.'
+        '</div>',
+        unsafe_allow_html=True,
+    )
     st.stop()
 
 df = pd.read_csv(uploaded) if uploaded.name.lower().endswith(".csv") else pd.read_excel(uploaded)
