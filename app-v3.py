@@ -26,6 +26,7 @@ st.markdown(
 
     html, body, [class*="css"] {
         font-family: 'Plus Jakarta Sans', sans-serif;
+        color: #0F172A;
     }
     .stApp {
         background:
@@ -35,9 +36,38 @@ st.markdown(
         color: #0F172A;
     }
     section[data-testid="stSidebar"] {
-        background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
-        border-right: 1px solid rgba(148, 163, 184, 0.28);
-        box-shadow: 8px 0 28px rgba(15, 23, 42, 0.05);
+        background: linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 100%) !important;
+        border-right: 1px solid rgba(148, 163, 184, 0.35);
+        box-shadow: 8px 0 28px rgba(15, 23, 42, 0.06);
+    }
+    section[data-testid="stSidebar"] *,
+    section[data-testid="stSidebar"] label,
+    section[data-testid="stSidebar"] .stMarkdown,
+    section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {
+        color: #0F172A !important;
+        opacity: 1 !important;
+    }
+    section[data-testid="stSidebar"] [data-testid="stExpander"] {
+        background: #FFFFFF !important;
+        border: 1px solid #CBD5E1 !important;
+        border-radius: 12px !important;
+    }
+    section[data-testid="stSidebar"] [data-testid="stExpander"] summary,
+    section[data-testid="stSidebar"] [data-testid="stExpander"] summary span,
+    section[data-testid="stSidebar"] [data-testid="stExpander"] div[data-testid="stExpanderDetails"] p,
+    section[data-testid="stSidebar"] [data-testid="stExpander"] div[data-testid="stExpanderDetails"] li {
+        color: #0F172A !important;
+        opacity: 1 !important;
+    }
+    div[data-testid="stAlert"] {
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+        border: 1px solid #93C5FD !important;
+        border-radius: 14px !important;
+    }
+    div[data-testid="stAlert"] p,
+    div[data-testid="stAlert"] span {
+        color: #0F172A !important;
     }
     .topsem-hero-3d {
         position: relative;
@@ -45,8 +75,8 @@ st.markdown(
         margin-bottom: 18px;
     }
     .topsem-hero-inner {
-        background: linear-gradient(135deg, rgba(15, 23, 42, 0.96) 0%, rgba(11, 94, 215, 0.92) 58%, rgba(249, 115, 22, 0.90) 100%);
-        border: 1px solid rgba(255, 255, 255, 0.26);
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.96) 0%, rgba(11, 94, 215, 0.94) 58%, rgba(249, 115, 22, 0.92) 100%);
+        border: 1px solid rgba(255, 255, 255, 0.28);
         border-radius: 22px;
         padding: 24px 28px;
         color: #FFFFFF;
@@ -59,38 +89,24 @@ st.markdown(
     }
     .topsem-hero-inner:hover {
         transform: rotateX(2.5deg) rotateY(-1.5deg) translateY(-3px);
-        box-shadow:
-            0 30px 60px -16px rgba(11, 94, 215, 0.50),
-            0 14px 26px -10px rgba(249, 115, 22, 0.38),
-            inset 0 1px 0 rgba(255, 255, 255, 0.45);
     }
     .topsem-kpi-grid {
         perspective: 900px;
     }
     .topsem-card-3d {
         position: relative;
-        background: rgba(255, 255, 255, 0.88);
+        background: rgba(255, 255, 255, 0.94);
         backdrop-filter: blur(14px);
-        border: 1px solid rgba(255, 255, 255, 0.85);
+        border: 1px solid #CBD5E1;
         border-bottom: 4px solid #0B5ED7;
         border-radius: 18px;
         padding: 18px 16px;
         text-align: center;
-        box-shadow:
-            0 14px 28px -12px rgba(15, 23, 42, 0.14),
-            inset 0 1px 0 rgba(255, 255, 255, 0.9);
-        transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
-    }
-    .topsem-card-3d:hover {
-        transform: translateY(-6px) rotateX(6deg);
-        border-bottom-color: #F97316;
-        box-shadow:
-            0 24px 38px -14px rgba(11, 94, 215, 0.25),
-            inset 0 1px 0 rgba(255, 255, 255, 1);
+        box-shadow: 0 14px 28px -12px rgba(15, 23, 42, 0.14);
     }
     .topsem-card-3d .label {
         font-size: 0.74rem;
-        color: #475569;
+        color: #334155;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.06em;
@@ -104,72 +120,47 @@ st.markdown(
         -webkit-text-fill-color: transparent;
     }
     div.stTextArea textarea {
-        background: rgba(255, 255, 255, 0.92) !important;
-        border: 1px solid #CBD5E1 !important;
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+        border: 1px solid #94A3B8 !important;
         border-radius: 14px !important;
-        box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.05) !important;
     }
     div.stButton > button[kind="primary"] {
         background: linear-gradient(135deg, #0B5ED7 0%, #2563EB 45%, #F97316 100%);
-        color: #FFFFFF;
+        color: #FFFFFF !important;
         border: 1px solid rgba(255, 255, 255, 0.35);
         border-radius: 14px;
         padding: 0.65rem 1.6rem;
         font-weight: 700;
-        letter-spacing: 0.01em;
-        box-shadow:
-            0 12px 24px -8px rgba(11, 94, 215, 0.45),
-            0 4px 0 #084298;
-        transition: all 0.2s ease;
-    }
-    div.stButton > button[kind="primary"]:hover {
-        transform: translateY(-2px);
-        box-shadow:
-            0 18px 30px -8px rgba(249, 115, 22, 0.50),
-            0 5px 0 #C2410C;
-    }
-    div.stButton > button[kind="primary"]:active {
-        transform: translateY(2px);
-        box-shadow: 0 4px 10px rgba(11, 94, 215, 0.3);
     }
     div.stDownloadButton > button {
         border-radius: 12px;
-        border: 1px solid rgba(148, 163, 184, 0.45);
-        background: linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 100%);
-        color: #0F172A;
+        border: 1px solid #94A3B8;
+        background: #FFFFFF !important;
+        color: #0F172A !important;
         font-weight: 600;
-        box-shadow: 0 6px 14px -6px rgba(15, 23, 42, 0.14);
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    div.stDownloadButton > button:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 12px 20px -8px rgba(11, 94, 215, 0.22);
     }
     div[data-testid="stTabs"] [data-baseweb="tab-list"] {
         gap: 8px;
         padding: 6px;
-        background: rgba(226, 232, 240, 0.55);
+        background: rgba(226, 232, 240, 0.8);
         border-radius: 16px;
-        backdrop-filter: blur(8px);
     }
     button[data-baseweb="tab"] {
         background: transparent;
         border-radius: 12px;
         padding: 9px 16px;
         font-weight: 700;
-        color: #334155;
-        transition: all 0.2s ease;
+        color: #0F172A !important;
     }
     button[data-baseweb="tab"][aria-selected="true"] {
         background: linear-gradient(135deg, #0B5ED7 0%, #F97316 100%);
         color: #FFFFFF !important;
-        box-shadow: 0 8px 18px -6px rgba(11, 94, 215, 0.45);
     }
     div[data-testid="stDataFrame"] {
         border-radius: 16px;
         overflow: hidden;
-        border: 1px solid #E2E8F0;
-        box-shadow: 0 12px 28px -14px rgba(15, 23, 42, 0.14);
+        border: 1px solid #CBD5E1;
     }
     </style>
     """,
@@ -181,7 +172,7 @@ st.markdown(
     <div class="topsem-hero-3d">
         <div class="topsem-hero-inner">
             <h1 style="margin:0;font-size:2.1rem;font-weight:800;letter-spacing:-0.02em;color:#FFFFFF;">TopSEM</h1>
-            <p style="margin:10px 0 0;font-size:0.95rem;line-height:1.65;color:rgba(255,255,255,0.95);">
+            <p style="margin:10px 0 0;font-size:0.95rem;line-height:1.65;color:#FFFFFF;">
                 TopSEM adalah platform pembelajaran dan analisis data penelitian berbasis PLS-SEM (Partial Least Squares Structural Equation Modeling) yang dirancang melalui proses pembelajaran dan eksplorasi teknologi dengan memanfaatkan Artificial Intelligence (AI). Pengembangannya mengacu pada pedoman metodologis Hair et al. (2022) dan Hair et al. (2019), untuk membantu mahasiswa, peneliti, dan akademisi memahami serta mempraktikkan analisis outer model, inner model, pengujian hipotesis, mediasi, dan moderasi secara praktis dan sistematis.
             </p>
         </div>
@@ -498,7 +489,6 @@ def draw_simple_slope(s_x, s_m, s_y, x_name, m_name, y_name):
         ("High (+1 SD)", m_mean + m_sd, "#F97316"),
     ]:
         y_pred = b0 + b1 * x_grid + b2 * m_val + b3 * x_grid * m_val
-        ax.plot(x_grid, y_pred + 0.03, lw=4.5, color="#0F172A", alpha=0.06)
         ax.plot(x_grid, y_pred, lw=2.6, color=color, label=f"{m_name}: {label}")
     ax.set_title(f"Simple Slope Plot ({x_name} × {m_name} → {y_name})", fontweight="bold", color="#0F172A")
     ax.set_xlabel(f"{x_name} (standardized)")
@@ -526,55 +516,52 @@ def draw_smartpls_diagram(constructs, paths, betas, r2_df, moderations=None):
     med = [k for k in names if k not in exo and k not in endo and k not in mod_vars]
     mods = [k for k in names if k in mod_vars]
 
-    fig, ax = plt.subplots(figsize=(15.5, 9.8), facecolor="#FFFFFF")
-    ax.set_xlim(-15, 115)
-    ax.set_ylim(-15, 125)
+    fig, ax = plt.subplots(figsize=(16.0, 10.6), facecolor="#FFFFFF")
+    ax.set_xlim(-18, 118)
+    ax.set_ylim(-18, 128)
     ax.axis("off")
 
     positions = {}
     left_grp = exo or [names[0]]
     right_grp = endo or ([names[-1]] if len(names) > 1 else [])
-    for name, y in zip(left_grp, np.linspace(68, 28, len(left_grp)) if len(left_grp) > 1 else [42.0]):
+    for name, y in zip(left_grp, np.linspace(92, 14, len(left_grp)) if len(left_grp) > 1 else [48.0]):
         positions[name] = (18.0, float(y))
-    for name, y in zip(right_grp, np.linspace(68, 28, len(right_grp)) if len(right_grp) > 1 else [42.0]):
+    for name, y in zip(right_grp, np.linspace(82, 22, len(right_grp)) if len(right_grp) > 1 else [48.0]):
         if name not in positions:
-            positions[name] = (84.0, float(y))
-    for name, x in zip(med, np.linspace(40, 62, len(med))):
-        positions.setdefault(name, (float(x), 24.0))
-    for name, x in zip(mods, np.linspace(42, 62, len(mods))):
-        positions.setdefault(name, (float(x), 88.0))
+            positions[name] = (86.0, float(y))
+    for name, x in zip(med, np.linspace(42, 64, len(med))):
+        positions.setdefault(name, (float(x), 22.0))
+    for name, x in zip(mods, np.linspace(44, 64, len(mods))):
+        positions.setdefault(name, (float(x), 96.0))
     for name in names:
-        positions.setdefault(name, (50.0, 50.0))
+        positions.setdefault(name, (52.0, 52.0))
 
     for name, inds in constructs.items():
         cx, cy = positions[name]
         m = len(inds)
         if name in mods:
             xs = np.linspace(cx - 14, cx + 14, m) if m > 1 else [cx]
-            iy = min(114.0, cy + 18.0)
+            iy = min(118.0, cy + 16.0)
             for ind, ix in zip(inds, xs):
-                ax.annotate("", xy=(ix, iy - 2.2), xytext=(cx, cy + 5.0), arrowprops=dict(arrowstyle="-|>", color="#334155", lw=1.0))
-                ax.add_patch(mpatches.FancyBboxPatch((ix - 4.5, iy - 2.3), 9.2, 3.6, boxstyle="round,pad=0.15,rounding_size=0.4", facecolor="#0F172A", alpha=0.12, lw=0, zorder=3))
+                ax.annotate("", xy=(ix, iy - 2.0), xytext=(cx, cy + 5.0), arrowprops=dict(arrowstyle="-|>", color="#334155", lw=1.0))
                 ax.add_patch(mpatches.FancyBboxPatch((ix - 4.6, iy - 1.8), 9.2, 3.6, boxstyle="round,pad=0.15,rounding_size=0.4", facecolor="#FACC15", edgecolor="#CA8A04", lw=1.0, zorder=4))
-                ax.text(ix, iy, f"{ind} ORD", ha="center", va="center", fontsize=6.4, fontweight="bold", color="#0F172A", zorder=5)
+                ax.text(ix, iy, f"{ind} ORD", ha="center", va="center", fontsize=6.2, fontweight="bold", color="#0F172A", zorder=5)
         elif name in med:
             xs = np.linspace(cx - 12, cx + 12, m) if m > 1 else [cx]
-            iy = max(-6.0, cy - 17.0)
+            iy = max(-10.0, cy - 16.0)
             for ind, ix in zip(inds, xs):
-                ax.annotate("", xy=(ix, iy + 2.2), xytext=(cx, cy - 5.0), arrowprops=dict(arrowstyle="-|>", color="#334155", lw=1.0))
-                ax.add_patch(mpatches.FancyBboxPatch((ix - 4.5, iy - 2.3), 9.2, 3.6, boxstyle="round,pad=0.15,rounding_size=0.4", facecolor="#0F172A", alpha=0.12, lw=0, zorder=3))
+                ax.annotate("", xy=(ix, iy + 2.0), xytext=(cx, cy - 5.0), arrowprops=dict(arrowstyle="-|>", color="#334155", lw=1.0))
                 ax.add_patch(mpatches.FancyBboxPatch((ix - 4.6, iy - 1.8), 9.2, 3.6, boxstyle="round,pad=0.15,rounding_size=0.4", facecolor="#FACC15", edgecolor="#CA8A04", lw=1.0, zorder=4))
-                ax.text(ix, iy, f"{ind} ORD", ha="center", va="center", fontsize=6.4, fontweight="bold", color="#0F172A", zorder=5)
+                ax.text(ix, iy, f"{ind} ORD", ha="center", va="center", fontsize=6.2, fontweight="bold", color="#0F172A", zorder=5)
         else:
-            side = -1 if cx <= 50 else 1
-            spread = min(40.0, max(12.0, m * 4.2))
+            side = -1 if cx <= 52 else 1
+            spread = min(26.0, max(8.0, m * 2.1))
             ys = np.linspace(cy + spread / 2, cy - spread / 2, m) if m > 1 else [cy]
             for ind, iy in zip(inds, ys):
                 ix = cx + side * 19.0
                 ax.annotate("", xy=(ix - side * 4.8, iy), xytext=(cx + side * 5.0, cy), arrowprops=dict(arrowstyle="-|>", color="#334155", lw=1.0))
-                ax.add_patch(mpatches.FancyBboxPatch((ix - 4.7, iy - 2.3), 9.6, 3.6, boxstyle="round,pad=0.15,rounding_size=0.4", facecolor="#0F172A", alpha=0.12, lw=0, zorder=3))
-                ax.add_patch(mpatches.FancyBboxPatch((ix - 4.8, iy - 1.8), 9.6, 3.6, boxstyle="round,pad=0.15,rounding_size=0.4", facecolor="#FACC15", edgecolor="#CA8A04", lw=1.0, zorder=4))
-                ax.text(ix, iy, f"{ind} ORD", ha="center", va="center", fontsize=6.4, fontweight="bold", color="#0F172A", zorder=5)
+                ax.add_patch(mpatches.FancyBboxPatch((ix - 4.8, iy - 1.4), 9.6, 2.8, boxstyle="round,pad=0.12,rounding_size=0.35", facecolor="#FACC15", edgecolor="#CA8A04", lw=0.9, zorder=4))
+                ax.text(ix, iy, f"{ind} ORD", ha="center", va="center", fontsize=5.8, fontweight="bold", color="#0F172A", zorder=5)
 
     edge_midpoints = {}
     for src, dst in paths:
@@ -588,14 +575,13 @@ def draw_smartpls_diagram(constructs, paths, betas, r2_df, moderations=None):
         perp = np.array([-unit[1], unit[0]])
         start = (sx + unit[0] * 5.4, sy + unit[1] * 5.4)
         end = (dx - unit[0] * 5.4, dy - unit[1] * 5.4)
-        ax.annotate("", xy=end, xytext=start, arrowprops=dict(arrowstyle="-|>", color="#0F172A", lw=2.3, mutation_scale=15), zorder=2)
+        ax.annotate("", xy=end, xytext=start, arrowprops=dict(arrowstyle="-|>", color="#0F172A", lw=2.2, mutation_scale=14), zorder=2)
         mx, my = (start[0] + end[0]) / 2, (start[1] + end[1]) / 2
         edge_midpoints[(src, dst)] = (mx, my)
         if (src, dst) in betas:
-            offset_dir = -1.0 if (src in left_grp and dst in right_grp and mods) else 1.0
-            lx, ly = mx + perp[0] * 4.5 * offset_dir, my + perp[1] * 4.5 * offset_dir
-            ax.text(lx, ly, f"β={betas[(src, dst)]:.2f}", ha="center", va="center", fontsize=8.8, fontweight="bold", color="#0F172A",
-                    bbox=dict(boxstyle="round,pad=0.25", facecolor="#FFFFFF", edgecolor="#0B5ED7", lw=1.0), zorder=6)
+            lx, ly = mx + perp[0] * 4.0, my + perp[1] * 4.0
+            ax.text(lx, ly, f"β={betas[(src, dst)]:.2f}", ha="center", va="center", fontsize=8.5, fontweight="bold", color="#0F172A",
+                    bbox=dict(boxstyle="round,pad=0.22", facecolor="#FFFFFF", edgecolor="#0B5ED7", lw=1.0), zorder=6)
 
     for m_var, x_var, y_var in moderations:
         if m_var in positions and (x_var, y_var) in edge_midpoints:
@@ -605,7 +591,6 @@ def draw_smartpls_diagram(constructs, paths, betas, r2_df, moderations=None):
 
     for name in names:
         cx, cy = positions[name]
-        ax.add_patch(mpatches.Circle((cx + 0.7, cy - 1.1), radius=5.2, facecolor="#0F172A", alpha=0.18, lw=0, zorder=4))
         ax.add_patch(mpatches.Circle((cx, cy), radius=5.2, facecolor="#0B5ED7", edgecolor="#F97316", lw=2.2, zorder=5))
         ax.text(cx, cy, "ORD", ha="center", va="center", fontsize=8.2, fontweight="bold", color="#FFFFFF", zorder=6)
         r2_txt = f" (R²={r2_lookup[name]:.2f})" if name in r2_lookup else ""
@@ -628,140 +613,54 @@ def build_hair_report(n_obs, mode_analisis, res, direct_df, med_df, mod_df, n_bo
     q2_df = res["q2_df"]
     c_names = list(htmt_df.columns)
 
-    lines = []
-    lines.append("1. EVALUASI OUTER MODEL (MODEL PENGUKURAN)")
-    lines.append(
-        f"Evaluasi model pengukuran (outer model) pada {n_obs} responden bertujuan memastikan bahwa "
-        "seluruh indikator benar-benar valid dan reliabel dalam mengukur konstruknya sebelum dilanjutkan "
-        "ke pengujian model struktural (Hair, Hult, Ringle, & Sarstedt, 2017).\n"
-    )
-
-    lines.append("a. Outer Loading")
+    lines = [
+        "1. EVALUASI OUTER MODEL (MODEL PENGUKURAN)",
+        f"Evaluasi model pengukuran pada {n_obs} responden mengikuti pedoman Hair et al. (2017, 2019, 2022).\n",
+        "a. Outer Loading",
+    ]
     for _, row in outer_df.iterrows():
         val = float(row["Outer Loading"])
-        if abs(val) >= 0.70:
-            ket = "memenuhi kriteria ideal/valid (≥ 0,70)"
-        elif abs(val) >= 0.40:
-            ket = "berada pada rentang 0,40–0,70 sehingga perlu dipertimbangkan dengan memperhatikan content validity serta dampaknya terhadap CR dan AVE"
-        else:
-            ket = "berada di bawah 0,40 sehingga sebaiknya dipertimbangkan untuk dihapus"
-        lines.append(f"- Indikator {row['Indikator']} pada konstruk {row['Konstruk']} memiliki nilai outer loading sebesar {val:.4f}, sehingga {ket} (Hair et al., 2017).")
-    lines.append("")
-
-    lines.append("b. Cronbach's Alpha, Composite Reliability (CR), dan AVE")
+        ket = "valid (≥ 0,70)" if abs(val) >= 0.70 else ("perlu pertimbangan (0,40–0,70)" if abs(val) >= 0.40 else "hapus (< 0,40)")
+        lines.append(f"- {row['Indikator']} ({row['Konstruk']}): {val:.4f} -> {ket}.")
+    lines.append("\nb. Reliabilitas & AVE")
     for _, row in rel_df.iterrows():
-        a_val, cr_val, ave_val = float(row["Cronbach's Alpha"]), float(row["Composite Reliability (rho_c)"]), float(row["AVE"])
-        a_ket = "terlalu tinggi (> 0,95) sehingga perlu dicermati kemungkinan adanya item redundan" if a_val > 0.95 else ("reliabel (≥ 0,70)" if a_val >= 0.70 else ("masih dapat diterima untuk riset eksploratori (0,60–0,70)" if a_val >= 0.60 else "belum memenuhi batas reliabilitas (< 0,60)"))
-        cr_ket = "sangat tinggi (> 0,95) sehingga perlu dicermati potensi redundansi item" if cr_val > 0.95 else ("baik (0,70–0,95)" if cr_val >= 0.70 else "belum memenuhi batas reliabilitas (< 0,70)")
-        ave_ket = "telah memenuhi validitas konvergen (AVE ≥ 0,50)" if ave_val >= 0.50 else "belum memenuhi validitas konvergen (AVE < 0,50)"
-        lines.append(
-            f"- Konstruk {row['Konstruk']} memiliki nilai Cronbach's Alpha sebesar {a_val:.4f} ({a_ket}), "
-            f"Composite Reliability (rho_c) sebesar {cr_val:.4f} ({cr_ket}), dan AVE sebesar {ave_val:.4f} "
-            f"({ave_ket}) (Hair, Sarstedt, Hopkins, & Kuppelwieser, 2014; Hair et al., 2017)."
-        )
-    lines.append("")
-
-    lines.append("c. Validitas Diskriminan — HTMT")
+        lines.append(f"- {row['Konstruk']}: Alpha={row['Cronbach\'s Alpha']}, rho_c={row['Composite Reliability (rho_c)']}, AVE={row['AVE']} ({row['Status']}).")
+    lines.append("\nc. HTMT")
     for i_idx in range(len(c_names)):
         for j_idx in range(i_idx + 1, len(c_names)):
             c1, c2 = c_names[i_idx], c_names[j_idx]
-            h_val = float(htmt_df.loc[c1, c2])
-            h_ket = "sangat ketat/aman (< 0,85), sehingga validitas diskriminan terpenuhi" if h_val < 0.85 else ("masih dapat diterima (< 0,90), sehingga validitas diskriminan terpenuhi" if h_val < 0.90 else "melebihi ambang 0,90 sehingga mengindikasikan adanya masalah validitas diskriminan")
-            lines.append(f"- Pasangan konstruk {c1} dan {c2} memiliki nilai HTMT sebesar {h_val:.4f} ({h_ket}) (Hair et al., 2017).")
-    lines.append("")
-
-    lines.append("d. Validitas Diskriminan — Fornell-Larcker Criterion")
+            lines.append(f"- {c1} vs {c2}: {float(htmt_df.loc[c1, c2]):.4f}.")
+    lines.append("\nd. Fornell-Larcker")
     for k in c_names:
-        diag = float(fl_df.loc[k, k])
-        others = [float(fl_df.loc[k, k2]) for k2 in c_names if k2 != k]
-        max_other = max(others) if others else 0.0
-        fl_ket = "memenuhi kriteria Fornell-Larcker karena √AVE lebih besar daripada korelasi dengan konstruk lain" if diag > max_other else "belum memenuhi kriteria Fornell-Larcker karena terdapat korelasi dengan konstruk lain yang lebih besar atau sama dengan √AVE"
-        lines.append(f"- Konstruk {k} memiliki nilai √AVE sebesar {diag:.4f}, sedangkan korelasi tertingginya dengan konstruk lain adalah {max_other:.4f}, sehingga {fl_ket} (Hair et al., 2017).")
-    lines.append("")
-
-    lines.append("e. Validitas Diskriminan — Cross Loading")
+        lines.append(f"- {k}: √AVE={float(fl_df.loc[k, k]):.4f}.")
+    lines.append("\ne. Cross Loading")
     for _, row in cross_df.iterrows():
         asal = row["Konstruk Asal"]
-        val_asal = float(row[asal])
-        other_vals = [(k2, float(row[k2])) for k2 in c_names if k2 != asal]
-        if other_vals:
-            max_k, max_v = max(other_vals, key=lambda x: x[1])
-            cl_ket = f"valid karena loading pada konstruk asalnya ({asal} = {val_asal:.4f}) lebih tinggi daripada konstruk lain (tertinggi pada {max_k} = {max_v:.4f})" if val_asal > max_v else f"perlu dievaluasi karena loading pada konstruk lain ({max_k} = {max_v:.4f}) lebih tinggi daripada konstruk asalnya ({asal} = {val_asal:.4f})"
-        else:
-            cl_ket = f"loading pada konstruk asalnya adalah {val_asal:.4f}"
-        lines.append(f"- Indikator {row['Indikator']} (asal {asal}): {cl_ket} (Hair et al., 2017).")
-    lines.append("")
-
-    lines.append("2. EVALUASI INNER MODEL (MODEL STRUKTURAL)")
-    lines.append("Evaluasi inner model dilakukan untuk menguji kolinearitas antar prediktor, kekuatan penjelasan model (R²), besaran efek (f²), serta relevansi prediktif (Q²) (Hair et al., 2017).\n")
-
-    lines.append("a. Inner VIF (Multikolinearitas)")
+        lines.append(f"- {row['Indikator']} ({asal}): {float(row[asal]):.4f}.")
+    lines.append("\n2. EVALUASI INNER MODEL")
     for _, row in vif_df.iterrows():
-        v_val = float(row["Inner VIF"])
-        v_ket = "ideal (< 3) dan bebas dari masalah multikolinearitas" if v_val < 3.0 else ("masih aman (< 5) sehingga tidak terjadi masalah multikolinearitas yang serius" if v_val < 5.0 else "mengindikasikan adanya masalah multikolinearitas (≥ 5)")
-        lines.append(f"- Jalur prediktor {row['Prediktor']} terhadap {row['Endogen']} memiliki nilai Inner VIF sebesar {v_val:.4f}, sehingga {v_ket} (Hair et al., 2017).")
-    lines.append("")
-
-    lines.append("b. R² dan Adjusted R²")
+        lines.append(f"- VIF {row['Prediktor']} -> {row['Endogen']}: {row['Inner VIF']} ({row['Status']}).")
     for _, row in r2_df.iterrows():
-        r2_val, adj_val = float(row["R Square"]), float(row["Adjusted R Square"])
-        lines.append(f"- Konstruk endogen {row['Konstruk Endogen']} memperoleh nilai R² sebesar {r2_val:.4f} (Adjusted R² = {adj_val:.4f}), yang berarti variabel prediktor mampu menjelaskan {r2_val*100:.2f}% variasi {row['Konstruk Endogen']} dan termasuk kategori {row['Kategori (Hair)'].lower()} (Hair et al., 2017).")
-    lines.append("")
-
-    lines.append("c. Effect Size (f²)")
+        lines.append(f"- R² {row['Konstruk Endogen']}: {row['R Square']} (Adj={row['Adjusted R Square']}).")
     for _, row in f2_df.iterrows():
-        lines.append(f"- Pengaruh {row['Prediktor']} terhadap {row['Endogen']} memiliki nilai f² sebesar {float(row['f²']):.4f}, yang tergolong kategori {row['Kategori (Hair/Cohen)'].lower()} menurut kriteria Hair et al. (2017).")
-    lines.append("")
-
-    lines.append("d. Predictive Relevance (Q²)")
+        lines.append(f"- f² {row['Prediktor']} -> {row['Endogen']}: {row['f²']}.")
     for _, row in q2_df.iterrows():
-        q_val = float(row["Q² (Blindfolding/LOO)"])
-        q_ket = "lebih besar dari 0 sehingga model memiliki predictive relevance dan mampu merekonstruksi nilai observasi dengan baik" if q_val > 0 else "tidak lebih besar dari 0 sehingga model belum memiliki predictive relevance"
-        lines.append(f"- Konstruk endogen {row['Konstruk Endogen']} memiliki nilai Q² sebesar {q_val:.4f} ({q_ket}) (Hair et al., 2017).")
-    lines.append("")
-
-    lines.append("3. PENGUJIAN HIPOTESIS (PATH COEFFICIENT & BOOTSTRAPPING)")
+        lines.append(f"- Q² {row['Konstruk Endogen']}: {row['Q² (Blindfolding/LOO)']}")
+    lines.append("\n3. PENGUJIAN HIPOTESIS (PATH COEFFICIENT & BOOTSTRAPPING)")
     lines.append(
-        f"Pengujian hipotesis dilakukan menggunakan bootstrapping nonparametrik sebanyak {n_boot_used} "
-        f"subsampel dengan jenis uji {tail_label} dan random seed {seed_used} guna memperoleh estimasi "
-        "STDEV, T-statistic, P-value, dan interval kepercayaan yang stabil serta dapat direplikasi "
+        f"Bootstrapping nonparametrik {n_boot_used} subsampel, uji {tail_label}, random seed {seed_used} "
         "(Hair et al., 2017; Hair et al., 2022)."
     )
     for _, row in direct_df.iterrows():
-        beta, stdev, t_stat, p_val = float(row["Original Sample"]), float(row["STDEV"]), float(row["T-Stat"]), float(row["P-Value"])
-        arah = "positif" if beta >= 0 else "negatif"
-        sig_ket = "signifikan (p < 0,05)" if p_val < 0.05 else "tidak signifikan (p ≥ 0,05)"
-        lines.append(f"- Jalur {row['Jalur']} menunjukkan koefisien jalur (Original Sample) sebesar {beta:.4f} (arah {arah}) dengan STDEV = {stdev:.4f}, T-statistic = {t_stat:.4f}, dan P-value = {p_val:.4f}. Dengan demikian, pengaruh langsung tersebut dinyatakan {sig_ket} (Hair et al., 2017).")
-    lines.append("")
-
-    if mode_analisis in ("Mediasi", "Mediasi & Moderasi"):
-        lines.append("4. ANALISIS MEDIASI (INDIRECT & SPECIFIC INDIRECT EFFECT)")
-        if med_df.empty:
-            lines.append("- Tidak ditemukan rantai jalur mediasi (minimal 3 konstruk berurutan, misalnya X1 -> M -> Y).")
-        else:
-            for _, row in med_df.iterrows():
-                ie, p_val, t_stat = float(row["Indirect Effect"]), float(row["P-Value"]), float(row["T-Stat"])
-                sig_ket = "signifikan (p < 0,05)" if p_val < 0.05 else "tidak signifikan (p ≥ 0,05)"
-                lines.append(f"- Jalur {row['Jalur']} ({row['Jenis Efek']}) memiliki nilai efek tidak langsung sebesar {ie:.4f} (efek langsung c' = {row['Direct (c\')']}), T-statistic = {t_stat:.4f}, dan P-value = {p_val:.4f}. Hasil ini dinyatakan {sig_ket} dengan klasifikasi {row['Tipologi']} (Hair et al., 2017).")
-        lines.append("")
-
-    if mode_analisis in ("Moderasi", "Mediasi & Moderasi"):
-        lines.append("5. ANALISIS MODERASI & SIMPLE SLOPE PLOT")
-        if mod_df.empty:
-            lines.append("- Belum ada jalur moderasi yang diuji (format: Z * X -> Y).")
-        else:
-            for _, row in mod_df.iterrows():
-                b_int, p_val, t_stat = float(row["Moderation Effect"]), float(row["P-Value"]), float(row["T-Stat"])
-                arah = "memperkuat" if b_int >= 0 else "memperlemah"
-                sig_ket = "signifikan (p < 0,05)" if p_val < 0.05 else "tidak signifikan (p ≥ 0,05)"
-                lines.append(f"- Efek interaksi {row['Efek Moderasi']} memperoleh koefisien sebesar {b_int:.4f} (T-statistic = {t_stat:.4f}, P-value = {p_val:.4f}), sehingga dinyatakan {sig_ket} dengan kecenderungan {arah} hubungan antar variabel. Nilai R² berubah dari {float(row['R² Awal']):.4f} menjadi {float(row['R² + Moderasi']):.4f} (f² moderasi = {float(row['f² Moderasi']):.4f}). Bentuk perubahan kemiringan pada kondisi moderator rendah (-1 SD), rata-rata, dan tinggi (+1 SD) dapat dilihat pada Simple Slope Plot (Hair et al., 2017).")
-        lines.append("")
-
-    lines.append("DAFTAR PUSTAKA")
-    lines.append("- Hair, J. F., Jr., Hult, G. T. M., Ringle, C. M., & Sarstedt, M. (2017). A primer on partial least squares structural equation modeling (PLS-SEM) (2nd ed.). SAGE Publications.")
-    lines.append("- Hair, J. F., Jr., Hult, G. T. M., Ringle, C. M., & Sarstedt, M. (2022). A primer on partial least squares structural equation modeling (PLS-SEM) (3rd ed.). SAGE Publications.")
-    lines.append("- Hair, J. F., Jr., Risher, J. J., Sarstedt, M., & Ringle, C. M. (2019). When to use and how to report the results of PLS-SEM. European Business Review, 31(1), 2–24.")
-    lines.append("- Hair, J. F., Jr., Sarstedt, M., Hopkins, L., & Kuppelwieser, V. G. (2014). Partial least squares structural equation modeling (PLS-SEM): An emerging tool in business research. European Business Review, 26(2), 106–121.")
+        lines.append(f"- {row['Jalur']}: beta={row['Original Sample']}, T={row['T-Stat']}, P={row['P-Value']} ({row['Keputusan']}).")
+    if mode_analisis in ("Mediasi", "Mediasi & Moderasi") and not med_df.empty:
+        lines.append("\n4. MEDIASI")
+        for _, row in med_df.iterrows():
+            lines.append(f"- {row['Jalur']}: IE={row['Indirect Effect']}, T={row['T-Stat']}, P={row['P-Value']} ({row['Tipologi']}).")
+    if mode_analisis in ("Moderasi", "Mediasi & Moderasi") and not mod_df.empty:
+        lines.append("\n5. MODERASI")
+        for _, row in mod_df.iterrows():
+            lines.append(f"- {row['Efek Moderasi']}: beta={row['Moderation Effect']}, T={row['T-Stat']}, P={row['P-Value']}, f²={row['f² Moderasi']}.")
     return "\n".join(lines)
 
 with st.sidebar:
@@ -771,58 +670,24 @@ with st.sidebar:
     mode_analisis = st.radio("0. Mode Analisis (Wajib)", ["Mediasi", "Moderasi", "Mediasi & Moderasi"], index=0)
     uploaded = st.file_uploader("1. Unggah Excel / CSV", type=["xlsx", "xls", "csv"])
     n_boot = st.slider(
-        "2. Jumlah subsampel",
-        200,
-        5000,
-        1000,
-        100,
-        help="Banyaknya pengulangan penarikan sampel acak (bootstrap) untuk menaksir STDEV, t-statistik, p-value, dan CI. Gunakan 1000 untuk uji coba, 5000 untuk final (Hair et al., 2017; Hair et al., 2022).",
+        "2. Jumlah subsampel", 200, 5000, 1000, 100,
+        help="1000 untuk uji coba, 5000 untuk final (Hair et al., 2017; Hair et al., 2022)."
     )
     tail_mode = st.radio(
-        "Jenis uji hipotesis",
-        ["Two-tailed (2 arah)", "One-tailed (1 arah)"],
-        index=0,
-        help="Two-tailed dipakai jika arah pengaruh belum dikunci; one-tailed dipakai jika hipotesis sudah menyatakan arah secara tegas (Hair et al., 2017; Hair et al., 2022).",
+        "Jenis uji hipotesis", ["Two-tailed (2 arah)", "One-tailed (1 arah)"], index=0,
+        help="Two-tailed jika arah belum dikunci; one-tailed jika arah hipotesis tegas (Hair et al., 2017; Hair et al., 2022)."
     )
     seed = st.number_input(
-        "Random seed",
-        1,
-        999999,
-        42,
-        help="Kunci angka acak agar hasil bootstrapping dapat direplikasi persis sama saat dijalankan ulang atau diperiksa ulang (Hair et al., 2017).",
+        "Random seed", 1, 999999, 42,
+        help="Kunci angka acak agar hasil bootstrapping dapat direplikasi (Hair et al., 2017)."
     )
 
     with st.expander("📘 Panduan Detail Parameter Bootstrapping (Wajib Dibaca Mahasiswa)"):
         st.markdown(
             """
-**Mengapa Bootstrapping Diperlukan?**  
-PLS-SEM merupakan metode nonparametrik yang tidak mengasumsikan data berdistribusi normal. Karena itu, uji signifikansi koefisien jalur (*path coefficient*), efek mediasi, dan efek moderasi dilakukan melalui prosedur *bootstrapping* (penarikan sampel acak berulang dengan pengembalian) untuk memperoleh *standard error* (STDEV), *t-statistic*, *p-value*, dan interval kepercayaan *(Hair et al., 2017; Hair et al., 2022)*.
-
----
-
-**1. Jumlah Subsampel (*Bootstrap Subsamples*)**  
-* **Definisi:** Banyaknya pengulangan penarikan sampel acak dari data responden asli untuk membentuk distribusi empiris statistik uji. Semakin banyak subsampel, semakin stabil estimasi *standard error* dan *p-value*.
-* **Rekomendasi Praktik:**
-  * **1.000 subsampel:** cocok untuk uji coba awal atau pengecekan struktur model agar proses cepat.
-  * **5.000 subsampel:** sangat direkomendasikan untuk pelaporan akhir skripsi, tesis, disertasi, atau artikel jurnal.
-* **Kutipan Akademik:** Hair et al. (2017) serta Hair et al. (2022) menyarankan penggunaan minimal 5.000 subsampel *bootstrapping* pada analisis akhir guna menjamin kestabilan hasil pengujian signifikansi.
-
----
-
-**2. Jenis Uji Hipotesis (*Two-tailed* vs. *One-tailed*)**  
-* **Definisi:** Menentukan cara perhitungan *p-value* dan nilai kritis *t-table* pada taraf signifikansi (umumnya α = 5%).
-  * **Two-tailed (2 arah):** digunakan ketika hipotesis belum mengunci arah pengaruh (bisa positif atau negatif). Batas kritis umumnya *t* > 1,96 (*p* < 0,05).
-  * **One-tailed (1 arah):** digunakan hanya jika teori dan rumusan hipotesis sejak awal menegaskan arah tertentu (positif/negatif). Batas kritis umumnya *t* > 1,65 (*p* < 0,05).
-* **Saran:** Jika ragu, pilih **Two-tailed (2 arah)** karena lebih konservatif dan aman.
-* **Kutipan Akademik:** Pemilihan pengujian satu arah atau dua arah harus konsisten dengan formulasi hipotesis penelitian yang diajukan (Hair et al., 2017; Hair et al., 2022).
-
----
-
-**3. Random Seed**  
-* **Definisi:** Angka awal (*seed*) untuk mengunci algoritma pembangkit bilangan acak saat memilih baris responden pada setiap subsampel *bootstrapping*.
-* **Mengapa Penting:** Tanpa *seed* yang sama, menjalankan ulang data yang sama dapat menghasilkan angka *t-statistic* dan *p-value* yang sedikit berbeda.
-* **Rekomendasi Praktik:** Gunakan angka tetap (misalnya `42`) selama finalisasi tabel dan catat angka tersebut pada Metode Penelitian agar hasil dapat direplikasi persis sama oleh penguji atau *reviewer*.
-* **Kutipan Akademik:** Penetapan dan pelaporan parameter replikasi (*fixed seed*) pada prosedur *resampling* meningkatkan transparansi serta reproduktibilitas temuan kuantitatif *(Hair et al., 2017)*.
+**1. Jumlah Subsampel:** 1.000 untuk uji awal, 5.000 untuk laporan akhir agar STDEV, t-statistik, dan p-value stabil *(Hair et al., 2017; Hair et al., 2022)*.  
+**2. Jenis Uji Hipotesis:** *Two-tailed* untuk uji dua arah (default aman); *one-tailed* jika arah hipotesis sudah dikunci *(Hair et al., 2017; Hair et al., 2022)*.  
+**3. Random Seed:** Angka tetap (mis. `42`) untuk reproduktibilitas hasil *(Hair et al., 2017)*.
             """
         )
 
@@ -856,6 +721,14 @@ moderations = [] if mode_analisis == "Mediasi" else parse_moderations(mod_text, 
 if len(constructs) < 2 or not paths:
     st.error("Minimal 2 konstruk valid dan 1 jalur struktural `A -> B` wajib diisi.")
     st.stop()
+
+connected = {s for s, _ in paths} | {d for _, d in paths}
+unconnected = [k for k in constructs if k not in connected]
+if unconnected:
+    st.warning(
+        f"Konstruk belum punya jalur di 'Jalur Struktural': {', '.join(unconnected)}. "
+        "Tambahkan jalur A -> B agar masuk model/mediasi, atau pilih mode Moderasi jika berperan sebagai moderator."
+    )
 
 res = pls_outer_inner(df_num, constructs, paths)
 chains = find_mediation_chains(paths, max_hops=3)
