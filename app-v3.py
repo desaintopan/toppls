@@ -19,6 +19,17 @@ logo_img = Image.open(logo_path) if logo_path else "🌿"
 
 st.set_page_config(page_title="TopSEM", page_icon=logo_img, layout="wide")
 
+HERO_NARRATIVE = (
+    "TopSEM adalah platform pembelajaran dan analisis data penelitian berbasis SEM "
+    "(Structural Equation Modeling) yang disediakan secara gratis untuk mendukung kemajuan "
+    "dunia penelitian. Platform ini dirancang melalui proses pembelajaran dan eksplorasi "
+    "teknologi dengan memanfaatkan Artificial Intelligence (AI), serta dikembangkan mengacu "
+    "pada pedoman metodologis Hair et al. untuk membantu mahasiswa, peneliti, dan akademisi "
+    "melakukan uji coba (pilot test) dan analisis awal penelitian—baik pada outer model, "
+    "inner model, pengujian hipotesis, mediasi, maupun moderasi—secara praktis dan "
+    "sistematis, sebelum melanjutkan ke perangkat lunak analisis yang lebih komprehensif."
+)
+
 st.markdown(
     """
     <style>
@@ -35,8 +46,13 @@ st.markdown(
     }
 
     [data-testid="stHeader"] {
-        background: rgba(248, 250, 252, 0.92) !important;
-        backdrop-filter: blur(8px);
+        background: #F8FAFC !important;
+        border-bottom: 1px solid #E2E8F0;
+    }
+    [data-testid="stHeader"] button,
+    [data-testid="stToolbar"] button,
+    [data-testid="stDecoration"] {
+        color: #0F172A !important;
     }
 
     .stApp {
@@ -49,13 +65,12 @@ st.markdown(
 
     /* Sidebar kontras tinggi & konsisten */
     section[data-testid="stSidebar"] {
-        background: linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 100%) !important;
+        background: #FFFFFF !important;
         border-right: 1px solid #CBD5E1 !important;
-        box-shadow: 8px 0 28px rgba(15, 23, 42, 0.06);
+        box-shadow: 8px 0 28px rgba(15, 23, 42, 0.08);
     }
     section[data-testid="stSidebar"] [data-testid="stSidebarContent"],
     section[data-testid="stSidebar"] [data-testid="stVerticalBlock"],
-    section[data-testid="stSidebar"] div,
     section[data-testid="stSidebar"] label,
     section[data-testid="stSidebar"] p,
     section[data-testid="stSidebar"] span,
@@ -66,34 +81,65 @@ st.markdown(
         opacity: 1 !important;
     }
 
-    /* File uploader dropzone (sering hitam/gelap dengan teks pudar di mobile) */
+    /* Tooltip / help icon (?) */
+    [data-testid="stTooltipIcon"],
+    [data-testid="stTooltipIcon"] svg,
+    [data-testid="stWidgetLabel"] svg {
+        color: #334155 !important;
+        fill: #334155 !important;
+        opacity: 1 !important;
+    }
+
+    /* Radio button indikator */
+    [data-testid="stRadio"] div[role="radiogroup"] label > div:first-child {
+        border-color: #0F172A !important;
+    }
+
+    /* File uploader dropzone & tombol Browse files */
     [data-testid="stFileUploaderDropzone"] {
-        background: #FFFFFF !important;
-        border: 1.5px dashed #64748B !important;
+        background: #F8FAFC !important;
+        border: 1.5px dashed #475569 !important;
         border-radius: 14px !important;
         color: #0F172A !important;
     }
-    [data-testid="stFileUploaderDropzone"] *,
+    [data-testid="stFileUploaderDropzone"] div,
+    [data-testid="stFileUploaderDropzone"] span,
+    [data-testid="stFileUploaderDropzone"] small,
     [data-testid="stFileUploaderFileName"],
     [data-testid="stFileUploaderFileSize"],
     [data-testid="stFileUploader"] small {
         color: #0F172A !important;
         opacity: 1 !important;
     }
-    [data-testid="stFileUploaderDropzone"] button {
-        background: #0F172A !important;
+    [data-testid="stFileUploaderDropzone"] button,
+    [data-testid="stBaseButton-secondary"] {
+        background: #0B5ED7 !important;
         color: #FFFFFF !important;
-        border: 1px solid #0F172A !important;
+        border: 1px solid #0B5ED7 !important;
         border-radius: 10px !important;
-        font-weight: 600 !important;
+        font-weight: 700 !important;
+        opacity: 1 !important;
+    }
+    [data-testid="stFileUploaderDropzone"] button *,
+    [data-testid="stBaseButton-secondary"] * {
+        color: #FFFFFF !important;
+        opacity: 1 !important;
     }
 
-    /* Input, number_input, selectbox, radio, slider */
+    /* Slider */
+    [data-testid="stSlider"] [data-testid="stTickBarMin"],
+    [data-testid="stSlider"] [data-testid="stTickBarMax"],
+    [data-testid="stSlider"] [data-testid="stThumbValue"] {
+        color: #0F172A !important;
+        opacity: 1 !important;
+    }
+
+    /* Input, number_input, selectbox, radio, checkbox */
     [data-testid="stWidgetLabel"] p,
     [data-testid="stWidgetLabel"] span,
     [data-testid="stCaptionContainer"],
     [data-testid="stCaptionContainer"] * {
-        color: #1E293B !important;
+        color: #0F172A !important;
         opacity: 1 !important;
     }
     [data-testid="stNumberInput"] input,
@@ -208,7 +254,7 @@ st.markdown(
     div.stButton > button[kind="primary"] * {
         color: #FFFFFF !important;
     }
-    div.stButton > button:not([kind="primary"]),
+    div.stButton > button:not([kind="primary"]):not([data-testid="stBaseButton-secondary"]),
     div.stDownloadButton > button {
         background: #FFFFFF !important;
         color: #0F172A !important;
@@ -216,7 +262,7 @@ st.markdown(
         border-radius: 12px !important;
         font-weight: 600 !important;
     }
-    div.stButton > button:not([kind="primary"]) *,
+    div.stButton > button:not([kind="primary"]):not([data-testid="stBaseButton-secondary"]) *,
     div.stDownloadButton > button * {
         color: #0F172A !important;
     }
@@ -260,18 +306,33 @@ st.markdown(
         border: 1px solid #CBD5E1;
         background: #FFFFFF;
     }
+
+    /* Penyesuaian layar HP agar sidebar tidak terlalu memakan lebar */
+    @media (max-width: 768px) {
+        section[data-testid="stSidebar"] {
+            width: 82vw !important;
+            max-width: 340px !important;
+        }
+        .topsem-hero-inner {
+            padding: 18px 18px;
+            border-radius: 16px;
+        }
+        .topsem-hero-inner h1 {
+            font-size: 1.65rem !important;
+        }
+    }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
 st.markdown(
-    """
+    f"""
     <div class="topsem-hero-3d">
         <div class="topsem-hero-inner">
             <h1 style="margin:0;font-size:2.1rem;font-weight:800;letter-spacing:-0.02em;color:#FFFFFF;">TopSEM</h1>
             <p style="margin:10px 0 0;font-size:0.95rem;line-height:1.65;color:#FFFFFF;">
-                TopSEM adalah platform pembelajaran dan analisis data penelitian berbasis PLS-SEM (Partial Least Squares Structural Equation Modeling) yang dirancang melalui proses pembelajaran dan eksplorasi teknologi dengan memanfaatkan Artificial Intelligence (AI). Pengembangannya mengacu pada pedoman metodologis Hair et al. (2022) dan Hair et al. (2019), untuk membantu mahasiswa, peneliti, dan akademisi memahami serta mempraktikkan analisis outer model, inner model, pengujian hipotesis, mediasi, dan moderasi secara praktis dan sistematis.
+                {HERO_NARRATIVE}
             </p>
         </div>
     </div>
