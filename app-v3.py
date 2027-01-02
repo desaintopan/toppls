@@ -32,19 +32,18 @@ HERO_NARRATIVE = (
 
 st.markdown(
     """
-    <meta name="color-scheme" content="only light">
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
     :root, html, body {
-        color-scheme: only light !important;
+        color-scheme: light !important;
         background-color: #F8FAFC !important;
         color: #0F172A !important;
         font-family: 'Plus Jakarta Sans', sans-serif !important;
     }
 
     .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"], [data-testid="stHeader"] {
-        color-scheme: only light !important;
+        color-scheme: light !important;
         background: #F8FAFC !important;
         color: #0F172A !important;
     }
@@ -63,7 +62,6 @@ st.markdown(
         opacity: 1 !important;
     }
 
-    /* Sidebar tunggal Light Mode */
     section[data-testid="stSidebar"],
     section[data-testid="stSidebar"] > div {
         background-color: #FFFFFF !important;
@@ -82,7 +80,6 @@ st.markdown(
         opacity: 1 !important;
     }
 
-    /* Ikon tanda tanya (?) */
     [data-testid="stTooltipIcon"],
     [data-testid="stTooltipIcon"] svg {
         color: #334155 !important;
@@ -90,7 +87,6 @@ st.markdown(
         opacity: 1 !important;
     }
 
-    /* Upload File Box */
     [data-testid="stFileUploaderDropzone"] {
         background-color: #F1F5F9 !important;
         border: 1.5px dashed #475569 !important;
@@ -114,7 +110,6 @@ st.markdown(
         font-weight: 700 !important;
     }
 
-    /* Slider & Number Input */
     [data-testid="stSlider"] [data-testid="stTickBarMin"],
     [data-testid="stSlider"] [data-testid="stTickBarMax"],
     [data-testid="stSlider"] [data-testid="stThumbValue"] {
@@ -136,7 +131,6 @@ st.markdown(
         color: #0F172A !important;
     }
 
-    /* Expander */
     [data-testid="stExpander"] {
         background-color: #FFFFFF !important;
         border: 1px solid #CBD5E1 !important;
@@ -151,7 +145,6 @@ st.markdown(
         opacity: 1 !important;
     }
 
-    /* Alert / Notification */
     [data-testid="stAlert"],
     [data-testid="stAlert"] > div {
         background-color: #EFF6FF !important;
@@ -165,7 +158,6 @@ st.markdown(
         opacity: 1 !important;
     }
 
-    /* Hero Card */
     .topsem-hero-inner {
         background: linear-gradient(135deg, #0F172A 0%, #0B5ED7 62%, #C2410C 100%);
         border-radius: 18px;
@@ -179,7 +171,6 @@ st.markdown(
         -webkit-text-fill-color: #FFFFFF !important;
     }
 
-    /* KPI Card */
     .topsem-card-3d {
         background: #FFFFFF;
         border: 1px solid #CBD5E1;
@@ -203,7 +194,6 @@ st.markdown(
         -webkit-text-fill-color: #0B5ED7 !important;
     }
 
-    /* Buttons */
     div.stButton > button[kind="primary"] {
         background: linear-gradient(135deg, #0B5ED7 0%, #1D4ED8 55%, #EA580C 100%) !important;
         color: #FFFFFF !important;
@@ -226,7 +216,6 @@ st.markdown(
         font-weight: 600 !important;
     }
 
-    /* Tabs */
     div[data-testid="stTabs"] [data-baseweb="tab-list"] {
         gap: 6px;
         padding: 6px;
