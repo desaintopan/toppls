@@ -32,147 +32,113 @@ HERO_NARRATIVE = (
 
 st.markdown(
     """
+    <meta name="color-scheme" content="only light">
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
-    :root {
-        color-scheme: light;
+    :root, html, body {
+        color-scheme: only light !important;
+        background-color: #F8FAFC !important;
+        color: #0F172A !important;
+        font-family: 'Plus Jakarta Sans', sans-serif !important;
     }
 
-    html, body, [class*="css"], .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
-        font-family: 'Plus Jakarta Sans', sans-serif;
-        color: #0F172A;
-        color-scheme: light;
+    .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"], [data-testid="stHeader"] {
+        color-scheme: only light !important;
+        background: #F8FAFC !important;
+        color: #0F172A !important;
     }
 
     [data-testid="stHeader"] {
-        background: #F8FAFC !important;
-        border-bottom: 1px solid #E2E8F0;
-    }
-    [data-testid="stHeader"] button,
-    [data-testid="stToolbar"] button,
-    [data-testid="stDecoration"] {
-        color: #0F172A !important;
+        border-bottom: 1px solid #CBD5E1 !important;
     }
 
     [data-testid="stSidebarCollapsedControl"] button,
     [data-testid="stSidebarCollapsedControl"] svg,
-    button[kind="headerNoPadding"] {
+    [data-testid="stHeader"] button,
+    [data-testid="stHeader"] svg {
         color: #0F172A !important;
         fill: #0F172A !important;
         background-color: #FFFFFF !important;
-        border: 1px solid #CBD5E1 !important;
-        border-radius: 8px !important;
         opacity: 1 !important;
     }
 
-    .stApp {
-        background:
-            radial-gradient(circle at 10% 8%, rgba(11, 94, 215, 0.12), transparent 36%),
-            radial-gradient(circle at 92% 14%, rgba(249, 115, 22, 0.12), transparent 38%),
-            linear-gradient(180deg, #EEF4FF 0%, #F8FAFC 48%, #FFFFFF 100%);
+    /* Sidebar tunggal Light Mode */
+    section[data-testid="stSidebar"],
+    section[data-testid="stSidebar"] > div {
+        background-color: #FFFFFF !important;
+        border-right: 1px solid #CBD5E1 !important;
         color: #0F172A !important;
     }
-
-    /* Sidebar kontras tinggi & konsisten */
-    section[data-testid="stSidebar"] {
-        background: #FFFFFF !important;
-        border-right: 1px solid #CBD5E1 !important;
-        box-shadow: 8px 0 28px rgba(15, 23, 42, 0.08);
-    }
-    section[data-testid="stSidebar"] [data-testid="stSidebarContent"],
-    section[data-testid="stSidebar"] [data-testid="stVerticalBlock"],
     section[data-testid="stSidebar"] label,
     section[data-testid="stSidebar"] p,
     section[data-testid="stSidebar"] span,
     section[data-testid="stSidebar"] h1,
     section[data-testid="stSidebar"] h2,
-    section[data-testid="stSidebar"] h3 {
+    section[data-testid="stSidebar"] h3,
+    section[data-testid="stSidebar"] small {
         color: #0F172A !important;
+        -webkit-text-fill-color: #0F172A !important;
         opacity: 1 !important;
     }
 
-    /* Tooltip / help icon (?) */
+    /* Ikon tanda tanya (?) */
     [data-testid="stTooltipIcon"],
-    [data-testid="stTooltipIcon"] svg,
-    [data-testid="stWidgetLabel"] svg {
+    [data-testid="stTooltipIcon"] svg {
         color: #334155 !important;
         fill: #334155 !important;
         opacity: 1 !important;
     }
 
-    /* Radio button indikator */
-    [data-testid="stRadio"] div[role="radiogroup"] label > div:first-child {
-        border-color: #0F172A !important;
-    }
-
-    /* File uploader dropzone & tombol Browse files */
+    /* Upload File Box */
     [data-testid="stFileUploaderDropzone"] {
-        background: #F8FAFC !important;
+        background-color: #F1F5F9 !important;
         border: 1.5px dashed #475569 !important;
-        border-radius: 14px !important;
-        color: #0F172A !important;
+        border-radius: 12px !important;
     }
-    [data-testid="stFileUploaderDropzone"] div,
     [data-testid="stFileUploaderDropzone"] span,
     [data-testid="stFileUploaderDropzone"] small,
     [data-testid="stFileUploaderFileName"],
-    [data-testid="stFileUploaderFileSize"],
-    [data-testid="stFileUploader"] small {
+    [data-testid="stFileUploaderFileSize"] {
         color: #0F172A !important;
+        -webkit-text-fill-color: #0F172A !important;
         opacity: 1 !important;
     }
     [data-testid="stFileUploaderDropzone"] button,
     [data-testid="stBaseButton-secondary"] {
-        background: #0B5ED7 !important;
+        background-color: #0B5ED7 !important;
         color: #FFFFFF !important;
-        border: 1px solid #0B5ED7 !important;
-        border-radius: 10px !important;
+        -webkit-text-fill-color: #FFFFFF !important;
+        border: none !important;
+        border-radius: 8px !important;
         font-weight: 700 !important;
-        opacity: 1 !important;
-    }
-    [data-testid="stFileUploaderDropzone"] button *,
-    [data-testid="stBaseButton-secondary"] * {
-        color: #FFFFFF !important;
-        opacity: 1 !important;
     }
 
-    /* Slider */
+    /* Slider & Number Input */
     [data-testid="stSlider"] [data-testid="stTickBarMin"],
     [data-testid="stSlider"] [data-testid="stTickBarMax"],
     [data-testid="stSlider"] [data-testid="stThumbValue"] {
         color: #0F172A !important;
-        opacity: 1 !important;
-    }
-
-    /* Input, number_input, selectbox, radio, checkbox */
-    [data-testid="stWidgetLabel"] p,
-    [data-testid="stWidgetLabel"] span,
-    [data-testid="stCaptionContainer"],
-    [data-testid="stCaptionContainer"] * {
-        color: #0F172A !important;
+        -webkit-text-fill-color: #0F172A !important;
         opacity: 1 !important;
     }
     [data-testid="stNumberInput"] input,
     [data-testid="stTextInput"] input,
-    div[data-baseweb="select"] > div {
+    div.stTextArea textarea {
         background-color: #FFFFFF !important;
         color: #0F172A !important;
-        border-color: #94A3B8 !important;
+        -webkit-text-fill-color: #0F172A !important;
+        border: 1px solid #94A3B8 !important;
+        border-radius: 10px !important;
     }
     [data-testid="stNumberInput"] button {
         background-color: #E2E8F0 !important;
-        color: #0F172A !important;
-        border-color: #94A3B8 !important;
-    }
-    [data-testid="stRadio"] label p,
-    [data-testid="stCheckbox"] label p {
         color: #0F172A !important;
     }
 
     /* Expander */
     [data-testid="stExpander"] {
-        background: #FFFFFF !important;
+        background-color: #FFFFFF !important;
         border: 1px solid #CBD5E1 !important;
         border-radius: 12px !important;
     }
@@ -181,48 +147,31 @@ st.markdown(
     [data-testid="stExpanderDetails"],
     [data-testid="stExpanderDetails"] * {
         color: #0F172A !important;
-        background-color: transparent !important;
+        -webkit-text-fill-color: #0F172A !important;
         opacity: 1 !important;
     }
 
-    /* Alert / Info / Warning / Success / Error */
+    /* Alert / Notification */
     [data-testid="stAlert"],
-    [data-testid="stAlert"] > div,
-    [data-testid="stAlertContentInfo"],
-    [data-testid="stNotification"],
-    [class*="stAlert"] {
+    [data-testid="stAlert"] > div {
         background-color: #EFF6FF !important;
-        background: #EFF6FF !important;
-        color: #0F172A !important;
         border: 1px solid #93C5FD !important;
         border-left: 5px solid #0B5ED7 !important;
-        border-radius: 14px !important;
+        border-radius: 12px !important;
     }
-    [data-testid="stAlert"] p,
-    [data-testid="stAlert"] span,
-    [data-testid="stAlert"] div,
-    [data-testid="stNotification"] p,
-    [data-testid="stNotification"] span {
+    [data-testid="stAlert"] * {
         color: #0F172A !important;
         -webkit-text-fill-color: #0F172A !important;
         opacity: 1 !important;
     }
 
-    /* Hero 3D */
-    .topsem-hero-3d {
-        position: relative;
-        perspective: 1100px;
-        margin-bottom: 18px;
-    }
+    /* Hero Card */
     .topsem-hero-inner {
         background: linear-gradient(135deg, #0F172A 0%, #0B5ED7 62%, #C2410C 100%);
-        border: 1px solid rgba(255, 255, 255, 0.25);
-        border-radius: 22px;
-        padding: 24px 28px;
-        color: #FFFFFF !important;
-        box-shadow:
-            0 20px 40px -16px rgba(15, 23, 42, 0.35),
-            inset 0 1px 0 rgba(255, 255, 255, 0.25);
+        border-radius: 18px;
+        padding: 22px 26px;
+        margin-bottom: 18px;
+        box-shadow: 0 14px 30px -12px rgba(15, 23, 42, 0.28);
     }
     .topsem-hero-inner h1,
     .topsem-hero-inner p {
@@ -231,120 +180,81 @@ st.markdown(
     }
 
     /* KPI Card */
-    .topsem-kpi-grid {
-        perspective: 900px;
-    }
     .topsem-card-3d {
-        position: relative;
         background: #FFFFFF;
         border: 1px solid #CBD5E1;
         border-bottom: 4px solid #0B5ED7;
-        border-radius: 18px;
-        padding: 18px 16px;
+        border-radius: 14px;
+        padding: 16px;
         text-align: center;
-        box-shadow: 0 12px 24px -12px rgba(15, 23, 42, 0.12);
     }
     .topsem-card-3d .label {
         font-size: 0.74rem;
-        color: #334155;
+        color: #334155 !important;
+        -webkit-text-fill-color: #334155 !important;
         font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.06em;
     }
     .topsem-card-3d .value {
-        font-size: 1.65rem;
+        font-size: 1.6rem;
         font-weight: 800;
-        margin-top: 6px;
-        color: #0B5ED7;
+        margin-top: 4px;
+        color: #0B5ED7 !important;
+        -webkit-text-fill-color: #0B5ED7 !important;
     }
 
-    /* Textarea & Buttons */
-    div.stTextArea textarea {
-        background: #FFFFFF !important;
-        color: #0F172A !important;
-        border: 1px solid #94A3B8 !important;
-        border-radius: 14px !important;
-    }
+    /* Buttons */
     div.stButton > button[kind="primary"] {
         background: linear-gradient(135deg, #0B5ED7 0%, #1D4ED8 55%, #EA580C 100%) !important;
         color: #FFFFFF !important;
-        border: 1px solid rgba(255, 255, 255, 0.25) !important;
-        border-radius: 14px !important;
-        padding: 0.65rem 1.6rem !important;
+        -webkit-text-fill-color: #FFFFFF !important;
+        border: none !important;
+        border-radius: 12px !important;
+        padding: 0.65rem 1.5rem !important;
         font-weight: 700 !important;
     }
     div.stButton > button[kind="primary"] * {
         color: #FFFFFF !important;
         -webkit-text-fill-color: #FFFFFF !important;
     }
-    div.stButton > button:not([kind="primary"]):not([data-testid="stBaseButton-secondary"]),
     div.stDownloadButton > button {
-        background: #FFFFFF !important;
-        color: #0F172A !important;
-        border: 1px solid #64748B !important;
-        border-radius: 12px !important;
-        font-weight: 600 !important;
-    }
-    div.stButton > button:not([kind="primary"]):not([data-testid="stBaseButton-secondary"]) *,
-    div.stDownloadButton > button * {
+        background-color: #FFFFFF !important;
         color: #0F172A !important;
         -webkit-text-fill-color: #0F172A !important;
+        border: 1px solid #64748B !important;
+        border-radius: 10px !important;
+        font-weight: 600 !important;
     }
 
     /* Tabs */
     div[data-testid="stTabs"] [data-baseweb="tab-list"] {
-        gap: 8px;
+        gap: 6px;
         padding: 6px;
-        background: #E2E8F0;
-        border-radius: 16px;
+        background-color: #E2E8F0 !important;
+        border-radius: 14px;
     }
     button[data-baseweb="tab"] {
         background: transparent !important;
-        border-radius: 12px !important;
-        padding: 9px 16px !important;
+        border-radius: 10px !important;
+        padding: 8px 14px !important;
         font-weight: 700 !important;
         color: #0F172A !important;
+        -webkit-text-fill-color: #0F172A !important;
     }
     button[data-baseweb="tab"][aria-selected="true"] {
-        background: #0B5ED7 !important;
+        background-color: #0B5ED7 !important;
         color: #FFFFFF !important;
+        -webkit-text-fill-color: #FFFFFF !important;
     }
     button[data-baseweb="tab"][aria-selected="true"] * {
         color: #FFFFFF !important;
         -webkit-text-fill-color: #FFFFFF !important;
     }
 
-    /* Status box */
-    [data-testid="stStatusWidget"] {
-        background: #FFFFFF !important;
-        border: 1px solid #94A3B8 !important;
-        border-radius: 14px !important;
-    }
-    [data-testid="stStatusWidget"] * {
-        color: #0F172A !important;
-        -webkit-text-fill-color: #0F172A !important;
-    }
-
-    /* Dataframe */
-    div[data-testid="stDataFrame"] {
-        border-radius: 16px;
-        overflow: hidden;
-        border: 1px solid #CBD5E1;
-        background: #FFFFFF;
-    }
-
-    /* Penyesuaian layar HP agar sidebar tidak terlalu memakan lebar */
     @media (max-width: 768px) {
         section[data-testid="stSidebar"] {
             width: 82vw !important;
-            max-width: 340px !important;
-        }
-        .topsem-hero-inner {
-            padding: 18px 18px;
-            border-radius: 16px;
-        }
-        .topsem-hero-inner h1 {
-            font-size: 1.65rem !important;
+            max-width: 330px !important;
         }
     }
     </style>
@@ -354,13 +264,11 @@ st.markdown(
 
 st.markdown(
     f"""
-    <div class="topsem-hero-3d">
-        <div class="topsem-hero-inner">
-            <h1 style="margin:0;font-size:2.1rem;font-weight:800;letter-spacing:-0.02em;color:#FFFFFF;">TopSEM</h1>
-            <p style="margin:10px 0 0;font-size:0.95rem;line-height:1.65;color:#FFFFFF;">
-                {HERO_NARRATIVE}
-            </p>
-        </div>
+    <div class="topsem-hero-inner">
+        <h1 style="margin:0;font-size:2rem;font-weight:800;letter-spacing:-0.02em;">TopSEM</h1>
+        <p style="margin:10px 0 0;font-size:0.95rem;line-height:1.65;">
+            {HERO_NARRATIVE}
+        </p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -928,8 +836,8 @@ with st.sidebar:
 
 if uploaded is None:
     st.markdown(
-        '<div style="background:#EFF6FF;color:#0F172A;-webkit-text-fill-color:#0F172A;'
-        'border:1px solid #93C5FD;border-left:5px solid #0B5ED7;border-radius:14px;'
+        '<div style="background-color:#EFF6FF;color:#0F172A;-webkit-text-fill-color:#0F172A;'
+        'border:1px solid #93C5FD;border-left:5px solid #0B5ED7;border-radius:12px;'
         'padding:14px 18px;font-weight:500;">'
         'Unggah file <b>.xlsx</b>, <b>.xls</b>, atau <b>.csv</b> di panel kiri untuk memulai analisis TopSEM.'
         '</div>',
@@ -1115,7 +1023,6 @@ mod_df = pd.DataFrame(mod_rows)
 n_ind = len(res["outer_df"])
 n_sig = int((direct_df["P-Value"] < 0.05).sum()) if not direct_df.empty else 0
 max_vif = float(res["vif_df"]["Inner VIF"].max()) if not res["vif_df"].empty else 0.0
-st.markdown('<div class="topsem-kpi-grid">', unsafe_allow_html=True)
 k1, k2, k3, k4 = st.columns(4)
 for col, lbl, val in [
     (k1, "Responden", f"{len(df_num)}"),
@@ -1127,7 +1034,6 @@ for col, lbl, val in [
         f'<div class="topsem-card-3d"><div class="label">{lbl}</div><div class="value">{val}</div></div>',
         unsafe_allow_html=True,
     )
-st.markdown("</div>", unsafe_allow_html=True)
 st.write("")
 
 tab_names = ["Kerangka Diagram", "Outer Model", "Inner Model", "Bootstrapping"]
