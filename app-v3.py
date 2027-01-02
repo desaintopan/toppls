@@ -133,6 +133,13 @@ st.markdown(
         padding: 0.65rem 1.6rem;
         font-weight: 700;
     }
+    div.stButton > button:not([kind="primary"]) {
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+        border: 1px solid #94A3B8 !important;
+        border-radius: 12px !important;
+        font-weight: 600 !important;
+    }
     div.stDownloadButton > button {
         border-radius: 12px;
         border: 1px solid #94A3B8;
@@ -224,6 +231,56 @@ def parse_constructs(text: str, available_cols: list[str]) -> dict[str, list[str
         if name and items:
             constructs[name] = items
     return constructs
+
+def auto_generate_paths(construct_names: list[str], mode_analisis: str) -> str:
+    if len(construct_names) < 2:
+        return ""
+    y_name = next((k for k in reversed(construct_names) if k.upper().startswith("Y")), construct_names[-1])
+    m_candidates = [
+        k for k in construct_names
+        if k != y_name and (k.upper().startswith("M") or k.upper().startswith("MED"))
+    ]
+    z_candidates = [
+        k for k in construct_names
+        if k != y_name and k not in m_candidates and (k.upper().startswith("Z") or k.upper().startswith("MOD"))
+    ]
+    x_candidates = [
+        k for k in construct_names
+        if k != y_name and k not in m_candidates and k not in z_candidates
+    ]
+    if not x_candidates:
+        x_candidates = [k for k in construct_names if k != y_name and k not in m_candidates]
+
+    paths = []
+    if mode_analisis in ("Mediasi", "Mediasi & Moderasi") and m_candidates:
+        for m_var in m_candidates:
+            for x_var in x_candidates:
+                paths.append(f"{x_var} -> {m_var}")
+            paths.append(f"{m_var} -> {y_name}")
+    for x_var in x_candidates:
+        paths.append(f"{x_var} -> {y_name}")
+    if mode_analisis == "Moderasi":
+        for z_var in z_candidates:
+            paths.append(f"{z_var} -> {y_name}")
+    return "\n".join(dict.fromkeys(paths))
+
+def auto_generate_moderations(construct_names: list[str], mode_analisis: str) -> str:
+    if mode_analisis == "Mediasi" or len(construct_names) < 3:
+        return ""
+    y_name = next((k for k in reversed(construct_names) if k.upper().startswith("Y")), construct_names[-1])
+    z_candidates = [
+        k for k in construct_names
+        if k != y_name and (k.upper().startswith("Z") or k.upper().startswith("MOD"))
+    ]
+    if not z_candidates:
+        z_candidates = [k for k in construct_names if k != y_name and k.upper().startswith("M")]
+    x_candidates = [k for k in construct_names if k != y_name and k not in z_candidates]
+
+    mods = []
+    for z_var in z_candidates:
+        for x_var in x_candidates:
+            mods.append(f"{z_var} * {x_var} -> {y_name}")
+    return "\n".join(dict.fromkeys(mods))
 
 def parse_paths(text: str, construct_names: list[str]) -> list[tuple[str, str]]:
     c_set = set(construct_names)
@@ -516,52 +573,52 @@ def draw_smartpls_diagram(constructs, paths, betas, r2_df, moderations=None):
     med = [k for k in names if k not in exo and k not in endo and k not in mod_vars]
     mods = [k for k in names if k in mod_vars]
 
-    fig, ax = plt.subplots(figsize=(16.0, 10.6), facecolor="#FFFFFF")
-    ax.set_xlim(-18, 118)
-    ax.set_ylim(-18, 128)
+    fig, ax = plt.subplots(figsize=(17.0, 12.0), facecolor="#FFFFFF")
+    ax.set_xlim(-20, 120)
+    ax.set_ylim(-20, 132)
     ax.axis("off")
 
     positions = {}
     left_grp = exo or [names[0]]
     right_grp = endo or ([names[-1]] if len(names) > 1 else [])
-    for name, y in zip(left_grp, np.linspace(92, 14, len(left_grp)) if len(left_grp) > 1 else [48.0]):
-        positions[name] = (18.0, float(y))
-    for name, y in zip(right_grp, np.linspace(82, 22, len(right_grp)) if len(right_grp) > 1 else [48.0]):
+    for name, y in zip(left_grp, np.linspace(98, 12, len(left_grp)) if len(left_grp) > 1 else [52.0]):
+        positions[name] = (20.0, float(y))
+    for name, y in zip(right_grp, np.linspace(86, 20, len(right_grp)) if len(right_grp) > 1 else [52.0]):
         if name not in positions:
-            positions[name] = (86.0, float(y))
-    for name, x in zip(med, np.linspace(42, 64, len(med))):
+            positions[name] = (88.0, float(y))
+    for name, x in zip(med, np.linspace(44, 66, len(med))):
         positions.setdefault(name, (float(x), 22.0))
-    for name, x in zip(mods, np.linspace(44, 64, len(mods))):
-        positions.setdefault(name, (float(x), 96.0))
+    for name, x in zip(mods, np.linspace(46, 66, len(mods))):
+        positions.setdefault(name, (float(x), 100.0))
     for name in names:
-        positions.setdefault(name, (52.0, 52.0))
+        positions.setdefault(name, (54.0, 54.0))
 
     for name, inds in constructs.items():
         cx, cy = positions[name]
         m = len(inds)
         if name in mods:
             xs = np.linspace(cx - 14, cx + 14, m) if m > 1 else [cx]
-            iy = min(118.0, cy + 16.0)
+            iy = min(121.0, cy + 16.0)
             for ind, ix in zip(inds, xs):
                 ax.annotate("", xy=(ix, iy - 2.0), xytext=(cx, cy + 5.0), arrowprops=dict(arrowstyle="-|>", color="#334155", lw=1.0))
                 ax.add_patch(mpatches.FancyBboxPatch((ix - 4.6, iy - 1.8), 9.2, 3.6, boxstyle="round,pad=0.15,rounding_size=0.4", facecolor="#FACC15", edgecolor="#CA8A04", lw=1.0, zorder=4))
-                ax.text(ix, iy, f"{ind} ORD", ha="center", va="center", fontsize=6.2, fontweight="bold", color="#0F172A", zorder=5)
+                ax.text(ix, iy, f"{ind} ORD", ha="center", va="center", fontsize=6.0, fontweight="bold", color="#0F172A", zorder=5)
         elif name in med:
             xs = np.linspace(cx - 12, cx + 12, m) if m > 1 else [cx]
-            iy = max(-10.0, cy - 16.0)
+            iy = max(-12.0, cy - 16.0)
             for ind, ix in zip(inds, xs):
                 ax.annotate("", xy=(ix, iy + 2.0), xytext=(cx, cy - 5.0), arrowprops=dict(arrowstyle="-|>", color="#334155", lw=1.0))
                 ax.add_patch(mpatches.FancyBboxPatch((ix - 4.6, iy - 1.8), 9.2, 3.6, boxstyle="round,pad=0.15,rounding_size=0.4", facecolor="#FACC15", edgecolor="#CA8A04", lw=1.0, zorder=4))
-                ax.text(ix, iy, f"{ind} ORD", ha="center", va="center", fontsize=6.2, fontweight="bold", color="#0F172A", zorder=5)
+                ax.text(ix, iy, f"{ind} ORD", ha="center", va="center", fontsize=6.0, fontweight="bold", color="#0F172A", zorder=5)
         else:
-            side = -1 if cx <= 52 else 1
-            spread = min(26.0, max(8.0, m * 2.1))
+            side = -1 if cx <= 54 else 1
+            spread = min(22.0, max(7.0, m * 1.65))
             ys = np.linspace(cy + spread / 2, cy - spread / 2, m) if m > 1 else [cy]
             for ind, iy in zip(inds, ys):
-                ix = cx + side * 19.0
+                ix = cx + side * 20.0
                 ax.annotate("", xy=(ix - side * 4.8, iy), xytext=(cx + side * 5.0, cy), arrowprops=dict(arrowstyle="-|>", color="#334155", lw=1.0))
-                ax.add_patch(mpatches.FancyBboxPatch((ix - 4.8, iy - 1.4), 9.6, 2.8, boxstyle="round,pad=0.12,rounding_size=0.35", facecolor="#FACC15", edgecolor="#CA8A04", lw=0.9, zorder=4))
-                ax.text(ix, iy, f"{ind} ORD", ha="center", va="center", fontsize=5.8, fontweight="bold", color="#0F172A", zorder=5)
+                ax.add_patch(mpatches.FancyBboxPatch((ix - 4.8, iy - 1.2), 9.6, 2.4, boxstyle="round,pad=0.1,rounding_size=0.35", facecolor="#FACC15", edgecolor="#CA8A04", lw=0.9, zorder=4))
+                ax.text(ix, iy, f"{ind} ORD", ha="center", va="center", fontsize=5.5, fontweight="bold", color="#0F172A", zorder=5)
 
     edge_midpoints = {}
     for src, dst in paths:
@@ -703,14 +760,36 @@ if len(num_cols) < 2 or len(df_num) < 5:
 
 st.success(f"Data terbaca: **{len(df_num)} baris** × **{len(num_cols)} indikator** • Mode: **{mode_analisis}**")
 
+default_construct_text = auto_group_constructs(num_cols)
+preview_constructs = list(parse_constructs(default_construct_text, num_cols).keys())
+auto_sig = f"{uploaded.name}|{mode_analisis}|{'|'.join(preview_constructs)}"
+
+if st.session_state.get("topsem_auto_sig") != auto_sig:
+    st.session_state["topsem_auto_sig"] = auto_sig
+    st.session_state["topsem_construct_text"] = default_construct_text
+    st.session_state["topsem_path_text"] = auto_generate_paths(preview_constructs, mode_analisis)
+    st.session_state["topsem_mod_text"] = auto_generate_moderations(preview_constructs, mode_analisis)
+
+col_reset, _ = st.columns([1.4, 4.6])
+with col_reset:
+    if st.button("🔄 Reset Otomatis Jalur"):
+        parsed_now = list(parse_constructs(st.session_state["topsem_construct_text"], num_cols).keys())
+        st.session_state["topsem_path_text"] = auto_generate_paths(parsed_now, mode_analisis)
+        st.session_state["topsem_mod_text"] = auto_generate_moderations(parsed_now, mode_analisis)
+        st.rerun()
+
 c1, c2, c3 = st.columns(3)
 with c1:
-    construct_text = st.text_area("Definisi Konstruk (NAMA: ind1, ind2)", value=auto_group_constructs(num_cols), height=140)
+    construct_text = st.text_area("Definisi Konstruk (NAMA: ind1, ind2)", key="topsem_construct_text", height=140)
 with c2:
-    path_text = st.text_area("Jalur Struktural (A -> B)", value="X1 -> M\nM -> Y\nX1 -> Y", height=140)
+    path_text = st.text_area("Jalur Struktural (A -> B)", key="topsem_path_text", height=140)
 with c3:
-    mod_text = st.text_area("Moderasi (Z * X -> Y)", value="" if mode_analisis == "Mediasi" else "M * X1 -> Y",
-                           height=140, disabled=(mode_analisis == "Mediasi"))
+    mod_text = st.text_area(
+        "Moderasi (Z * X -> Y)",
+        key="topsem_mod_text",
+        height=140,
+        disabled=(mode_analisis == "Mediasi"),
+    )
 
 if not st.button("🚀 Jalankan TopSEM", type="primary"):
     st.stop()
