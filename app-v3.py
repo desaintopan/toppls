@@ -180,7 +180,7 @@ st.markdown(
         <div class="topsem-hero-inner">
             <h1 style="margin:0;font-size:2.1rem;font-weight:800;letter-spacing:-0.02em;color:#FFFFFF;">TopSEM</h1>
             <p style="margin:10px 0 0;font-size:0.95rem;line-height:1.65;color:#FFFFFF;">
-                TopSEM adalah platform pembelajaran dan analisis data penelitian berbasis SEM (Structural Equation Modeling) yang dirancang melalui proses pembelajaran dan eksplorasi teknologi dengan memanfaatkan Artificial Intelligence (AI). Pengembangannya mengacu pada pedoman metodologis Hair et al, untuk membantu mahasiswa, peneliti, dan akademisi memahami serta mempraktikkan analisis outer model, inner model, pengujian hipotesis, mediasi, dan moderasi secara praktis dan sistematis.
+                TopSEM adalah platform pembelajaran dan analisis data penelitian berbasis SEM (Structural Equation Modeling) yang disediakan secara gratis untuk mendukung kemajuan dunia penelitian. Platform ini dirancang melalui proses pembelajaran dan eksplorasi teknologi dengan memanfaatkan Artificial Intelligence (AI), serta dikembangkan mengacu pada pedoman metodologis Hair et al. untuk membantu mahasiswa, peneliti, dan akademisi melakukan uji coba (pilot test) dan analisis awal penelitian—baik pada outer model, inner model, pengujian hipotesis, mediasi, maupun moderasi—secara praktis dan sistematis, sebelum melanjutkan ke perangkat lunak analisis yang lebih komprehensif.
             </p>
         </div>
     </div>
