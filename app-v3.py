@@ -24,85 +24,157 @@ st.markdown(
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
-    html, body, [class*="css"] {
+    :root {
+        color-scheme: light;
+    }
+
+    html, body, [class*="css"], .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
         font-family: 'Plus Jakarta Sans', sans-serif;
         color: #0F172A;
+        color-scheme: light;
     }
+
+    [data-testid="stHeader"] {
+        background: rgba(248, 250, 252, 0.92) !important;
+        backdrop-filter: blur(8px);
+    }
+
     .stApp {
         background:
-            radial-gradient(circle at 10% 8%, rgba(11, 94, 215, 0.14), transparent 36%),
-            radial-gradient(circle at 92% 14%, rgba(249, 115, 22, 0.15), transparent 38%),
-            linear-gradient(180deg, #EEF4FF 0%, #F8FAFC 45%, #FFFFFF 100%);
-        color: #0F172A;
+            radial-gradient(circle at 10% 8%, rgba(11, 94, 215, 0.12), transparent 36%),
+            radial-gradient(circle at 92% 14%, rgba(249, 115, 22, 0.12), transparent 38%),
+            linear-gradient(180deg, #EEF4FF 0%, #F8FAFC 48%, #FFFFFF 100%);
+        color: #0F172A !important;
     }
+
+    /* Sidebar kontras tinggi & konsisten */
     section[data-testid="stSidebar"] {
         background: linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 100%) !important;
-        border-right: 1px solid rgba(148, 163, 184, 0.35);
+        border-right: 1px solid #CBD5E1 !important;
         box-shadow: 8px 0 28px rgba(15, 23, 42, 0.06);
     }
-    section[data-testid="stSidebar"] *,
+    section[data-testid="stSidebar"] [data-testid="stSidebarContent"],
+    section[data-testid="stSidebar"] [data-testid="stVerticalBlock"],
+    section[data-testid="stSidebar"] div,
     section[data-testid="stSidebar"] label,
-    section[data-testid="stSidebar"] .stMarkdown,
-    section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {
+    section[data-testid="stSidebar"] p,
+    section[data-testid="stSidebar"] span,
+    section[data-testid="stSidebar"] h1,
+    section[data-testid="stSidebar"] h2,
+    section[data-testid="stSidebar"] h3 {
         color: #0F172A !important;
         opacity: 1 !important;
     }
-    section[data-testid="stSidebar"] [data-testid="stExpander"] {
+
+    /* File uploader dropzone (sering hitam/gelap dengan teks pudar di mobile) */
+    [data-testid="stFileUploaderDropzone"] {
+        background: #FFFFFF !important;
+        border: 1.5px dashed #64748B !important;
+        border-radius: 14px !important;
+        color: #0F172A !important;
+    }
+    [data-testid="stFileUploaderDropzone"] *,
+    [data-testid="stFileUploaderFileName"],
+    [data-testid="stFileUploaderFileSize"],
+    [data-testid="stFileUploader"] small {
+        color: #0F172A !important;
+        opacity: 1 !important;
+    }
+    [data-testid="stFileUploaderDropzone"] button {
+        background: #0F172A !important;
+        color: #FFFFFF !important;
+        border: 1px solid #0F172A !important;
+        border-radius: 10px !important;
+        font-weight: 600 !important;
+    }
+
+    /* Input, number_input, selectbox, radio, slider */
+    [data-testid="stWidgetLabel"] p,
+    [data-testid="stWidgetLabel"] span,
+    [data-testid="stCaptionContainer"],
+    [data-testid="stCaptionContainer"] * {
+        color: #1E293B !important;
+        opacity: 1 !important;
+    }
+    [data-testid="stNumberInput"] input,
+    [data-testid="stTextInput"] input,
+    div[data-baseweb="select"] > div {
+        background-color: #FFFFFF !important;
+        color: #0F172A !important;
+        border-color: #94A3B8 !important;
+    }
+    [data-testid="stNumberInput"] button {
+        background-color: #E2E8F0 !important;
+        color: #0F172A !important;
+        border-color: #94A3B8 !important;
+    }
+    [data-testid="stRadio"] label p,
+    [data-testid="stCheckbox"] label p {
+        color: #0F172A !important;
+    }
+
+    /* Expander */
+    [data-testid="stExpander"] {
         background: #FFFFFF !important;
         border: 1px solid #CBD5E1 !important;
         border-radius: 12px !important;
     }
-    section[data-testid="stSidebar"] [data-testid="stExpander"] summary,
-    section[data-testid="stSidebar"] [data-testid="stExpander"] summary span,
-    section[data-testid="stSidebar"] [data-testid="stExpander"] div[data-testid="stExpanderDetails"] p,
-    section[data-testid="stSidebar"] [data-testid="stExpander"] div[data-testid="stExpanderDetails"] li {
+    [data-testid="stExpander"] summary,
+    [data-testid="stExpander"] summary *,
+    [data-testid="stExpanderDetails"],
+    [data-testid="stExpanderDetails"] * {
         color: #0F172A !important;
+        background-color: transparent !important;
         opacity: 1 !important;
     }
+
+    /* Alert / Info / Warning / Success / Error */
     div[data-testid="stAlert"] {
         background: #FFFFFF !important;
         color: #0F172A !important;
-        border: 1px solid #93C5FD !important;
+        border: 1px solid #94A3B8 !important;
+        border-left: 5px solid #0B5ED7 !important;
         border-radius: 14px !important;
     }
-    div[data-testid="stAlert"] p,
-    div[data-testid="stAlert"] span {
+    div[data-testid="stAlert"] * {
         color: #0F172A !important;
+        opacity: 1 !important;
     }
+
+    /* Hero 3D */
     .topsem-hero-3d {
         position: relative;
         perspective: 1100px;
         margin-bottom: 18px;
     }
     .topsem-hero-inner {
-        background: linear-gradient(135deg, rgba(15, 23, 42, 0.96) 0%, rgba(11, 94, 215, 0.94) 58%, rgba(249, 115, 22, 0.92) 100%);
-        border: 1px solid rgba(255, 255, 255, 0.28);
+        background: linear-gradient(135deg, #0F172A 0%, #0B5ED7 62%, #C2410C 100%);
+        border: 1px solid rgba(255, 255, 255, 0.25);
         border-radius: 22px;
         padding: 24px 28px;
-        color: #FFFFFF;
+        color: #FFFFFF !important;
         box-shadow:
-            0 22px 45px -15px rgba(11, 94, 215, 0.42),
-            0 10px 20px -10px rgba(249, 115, 22, 0.30),
-            inset 0 1px 0 rgba(255, 255, 255, 0.35);
-        transform-style: preserve-3d;
-        transition: transform 0.35s ease, box-shadow 0.35s ease;
+            0 20px 40px -16px rgba(15, 23, 42, 0.35),
+            inset 0 1px 0 rgba(255, 255, 255, 0.25);
     }
-    .topsem-hero-inner:hover {
-        transform: rotateX(2.5deg) rotateY(-1.5deg) translateY(-3px);
+    .topsem-hero-inner h1,
+    .topsem-hero-inner p {
+        color: #FFFFFF !important;
     }
+
+    /* KPI Card */
     .topsem-kpi-grid {
         perspective: 900px;
     }
     .topsem-card-3d {
         position: relative;
-        background: rgba(255, 255, 255, 0.94);
-        backdrop-filter: blur(14px);
+        background: #FFFFFF;
         border: 1px solid #CBD5E1;
         border-bottom: 4px solid #0B5ED7;
         border-radius: 18px;
         padding: 18px 16px;
         text-align: center;
-        box-shadow: 0 14px 28px -12px rgba(15, 23, 42, 0.14);
+        box-shadow: 0 12px 24px -12px rgba(15, 23, 42, 0.12);
     }
     .topsem-card-3d .label {
         font-size: 0.74rem;
@@ -115,10 +187,10 @@ st.markdown(
         font-size: 1.65rem;
         font-weight: 800;
         margin-top: 6px;
-        background: linear-gradient(90deg, #0B5ED7 0%, #F97316 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
+        color: #0B5ED7;
     }
+
+    /* Textarea & Buttons */
     div.stTextArea textarea {
         background: #FFFFFF !important;
         color: #0F172A !important;
@@ -126,48 +198,67 @@ st.markdown(
         border-radius: 14px !important;
     }
     div.stButton > button[kind="primary"] {
-        background: linear-gradient(135deg, #0B5ED7 0%, #2563EB 45%, #F97316 100%);
+        background: linear-gradient(135deg, #0B5ED7 0%, #1D4ED8 55%, #EA580C 100%) !important;
         color: #FFFFFF !important;
-        border: 1px solid rgba(255, 255, 255, 0.35);
-        border-radius: 14px;
-        padding: 0.65rem 1.6rem;
-        font-weight: 700;
+        border: 1px solid rgba(255, 255, 255, 0.25) !important;
+        border-radius: 14px !important;
+        padding: 0.65rem 1.6rem !important;
+        font-weight: 700 !important;
     }
-    div.stButton > button:not([kind="primary"]) {
+    div.stButton > button[kind="primary"] * {
+        color: #FFFFFF !important;
+    }
+    div.stButton > button:not([kind="primary"]),
+    div.stDownloadButton > button {
         background: #FFFFFF !important;
         color: #0F172A !important;
-        border: 1px solid #94A3B8 !important;
+        border: 1px solid #64748B !important;
         border-radius: 12px !important;
         font-weight: 600 !important;
     }
-    div.stDownloadButton > button {
-        border-radius: 12px;
-        border: 1px solid #94A3B8;
-        background: #FFFFFF !important;
+    div.stButton > button:not([kind="primary"]) *,
+    div.stDownloadButton > button * {
         color: #0F172A !important;
-        font-weight: 600;
     }
+
+    /* Tabs */
     div[data-testid="stTabs"] [data-baseweb="tab-list"] {
         gap: 8px;
         padding: 6px;
-        background: rgba(226, 232, 240, 0.8);
+        background: #E2E8F0;
         border-radius: 16px;
     }
     button[data-baseweb="tab"] {
-        background: transparent;
-        border-radius: 12px;
-        padding: 9px 16px;
-        font-weight: 700;
+        background: transparent !important;
+        border-radius: 12px !important;
+        padding: 9px 16px !important;
+        font-weight: 700 !important;
         color: #0F172A !important;
     }
     button[data-baseweb="tab"][aria-selected="true"] {
-        background: linear-gradient(135deg, #0B5ED7 0%, #F97316 100%);
+        background: #0B5ED7 !important;
         color: #FFFFFF !important;
     }
+    button[data-baseweb="tab"][aria-selected="true"] * {
+        color: #FFFFFF !important;
+    }
+
+    /* Status box */
+    [data-testid="stStatusWidget"] {
+        background: #FFFFFF !important;
+        border: 1px solid #94A3B8 !important;
+        border-radius: 14px !important;
+    }
+    [data-testid="stStatusWidget"] * {
+        color: #0F172A !important;
+    }
+
+    /* Dataframe */
     div[data-testid="stDataFrame"] {
         border-radius: 16px;
         overflow: hidden;
         border: 1px solid #CBD5E1;
+        background: #FFFFFF;
     }
     </style>
     """,
@@ -180,7 +271,7 @@ st.markdown(
         <div class="topsem-hero-inner">
             <h1 style="margin:0;font-size:2.1rem;font-weight:800;letter-spacing:-0.02em;color:#FFFFFF;">TopSEM</h1>
             <p style="margin:10px 0 0;font-size:0.95rem;line-height:1.65;color:#FFFFFF;">
-                TopSEM adalah platform pembelajaran dan analisis data penelitian berbasis SEM (Structural Equation Modeling) yang disediakan secara gratis untuk mendukung kemajuan dunia penelitian. Platform ini dirancang melalui proses pembelajaran dan eksplorasi teknologi dengan memanfaatkan Artificial Intelligence (AI), serta dikembangkan mengacu pada pedoman metodologis Hair et al. untuk membantu mahasiswa, peneliti, dan akademisi melakukan uji coba (pilot test) dan analisis awal penelitian—baik pada outer model, inner model, pengujian hipotesis, mediasi, maupun moderasi—secara praktis dan sistematis, sebelum melanjutkan ke perangkat lunak analisis yang lebih komprehensif.
+                TopSEM adalah platform pembelajaran dan analisis data penelitian berbasis PLS-SEM (Partial Least Squares Structural Equation Modeling) yang dirancang melalui proses pembelajaran dan eksplorasi teknologi dengan memanfaatkan Artificial Intelligence (AI). Pengembangannya mengacu pada pedoman metodologis Hair et al. (2022) dan Hair et al. (2019), untuk membantu mahasiswa, peneliti, dan akademisi memahami serta mempraktikkan analisis outer model, inner model, pengujian hipotesis, mediasi, dan moderasi secara praktis dan sistematis.
             </p>
         </div>
     </div>
@@ -543,7 +634,7 @@ def draw_simple_slope(s_x, s_m, s_y, x_name, m_name, y_name):
     for label, m_val, color in [
         ("Low (-1 SD)", m_mean - m_sd, "#64748B"),
         ("Mean", m_mean, "#0B5ED7"),
-        ("High (+1 SD)", m_mean + m_sd, "#F97316"),
+        ("High (+1 SD)", m_mean + m_sd, "#EA580C"),
     ]:
         y_pred = b0 + b1 * x_grid + b2 * m_val + b3 * x_grid * m_val
         ax.plot(x_grid, y_pred, lw=2.6, color=color, label=f"{m_name}: {label}")
@@ -552,7 +643,7 @@ def draw_simple_slope(s_x, s_m, s_y, x_name, m_name, y_name):
     ax.set_ylabel(f"{y_name} (standardized)")
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.legend(frameon=True, facecolor="#FFFFFF", edgecolor="#E2E8F0")
+    ax.legend(frameon=True, facecolor="#FFFFFF", edgecolor="#CBD5E1")
     ax.grid(alpha=0.35, linestyle="--")
     plt.tight_layout()
     return fig
@@ -601,14 +692,14 @@ def draw_smartpls_diagram(constructs, paths, betas, r2_df, moderations=None):
             iy = min(121.0, cy + 16.0)
             for ind, ix in zip(inds, xs):
                 ax.annotate("", xy=(ix, iy - 2.0), xytext=(cx, cy + 5.0), arrowprops=dict(arrowstyle="-|>", color="#334155", lw=1.0))
-                ax.add_patch(mpatches.FancyBboxPatch((ix - 4.6, iy - 1.8), 9.2, 3.6, boxstyle="round,pad=0.15,rounding_size=0.4", facecolor="#FACC15", edgecolor="#CA8A04", lw=1.0, zorder=4))
+                ax.add_patch(mpatches.FancyBboxPatch((ix - 4.6, iy - 1.8), 9.2, 3.6, boxstyle="round,pad=0.15,rounding_size=0.4", facecolor="#FEF08A", edgecolor="#A16207", lw=1.0, zorder=4))
                 ax.text(ix, iy, f"{ind} ORD", ha="center", va="center", fontsize=6.0, fontweight="bold", color="#0F172A", zorder=5)
         elif name in med:
             xs = np.linspace(cx - 12, cx + 12, m) if m > 1 else [cx]
             iy = max(-12.0, cy - 16.0)
             for ind, ix in zip(inds, xs):
                 ax.annotate("", xy=(ix, iy + 2.0), xytext=(cx, cy - 5.0), arrowprops=dict(arrowstyle="-|>", color="#334155", lw=1.0))
-                ax.add_patch(mpatches.FancyBboxPatch((ix - 4.6, iy - 1.8), 9.2, 3.6, boxstyle="round,pad=0.15,rounding_size=0.4", facecolor="#FACC15", edgecolor="#CA8A04", lw=1.0, zorder=4))
+                ax.add_patch(mpatches.FancyBboxPatch((ix - 4.6, iy - 1.8), 9.2, 3.6, boxstyle="round,pad=0.15,rounding_size=0.4", facecolor="#FEF08A", edgecolor="#A16207", lw=1.0, zorder=4))
                 ax.text(ix, iy, f"{ind} ORD", ha="center", va="center", fontsize=6.0, fontweight="bold", color="#0F172A", zorder=5)
         else:
             side = -1 if cx <= 54 else 1
@@ -617,7 +708,7 @@ def draw_smartpls_diagram(constructs, paths, betas, r2_df, moderations=None):
             for ind, iy in zip(inds, ys):
                 ix = cx + side * 20.0
                 ax.annotate("", xy=(ix - side * 4.8, iy), xytext=(cx + side * 5.0, cy), arrowprops=dict(arrowstyle="-|>", color="#334155", lw=1.0))
-                ax.add_patch(mpatches.FancyBboxPatch((ix - 4.8, iy - 1.2), 9.6, 2.4, boxstyle="round,pad=0.1,rounding_size=0.35", facecolor="#FACC15", edgecolor="#CA8A04", lw=0.9, zorder=4))
+                ax.add_patch(mpatches.FancyBboxPatch((ix - 4.8, iy - 1.2), 9.6, 2.4, boxstyle="round,pad=0.1,rounding_size=0.35", facecolor="#FEF08A", edgecolor="#A16207", lw=0.9, zorder=4))
                 ax.text(ix, iy, f"{ind} ORD", ha="center", va="center", fontsize=5.5, fontweight="bold", color="#0F172A", zorder=5)
 
     edge_midpoints = {}
@@ -644,11 +735,11 @@ def draw_smartpls_diagram(constructs, paths, betas, r2_df, moderations=None):
         if m_var in positions and (x_var, y_var) in edge_midpoints:
             mx_s, my_s = positions[m_var]
             tx, ty = edge_midpoints[(x_var, y_var)]
-            ax.annotate("", xy=(tx, ty), xytext=(mx_s, my_s - 5.2), arrowprops=dict(arrowstyle="-|>", color="#F97316", lw=2.2, ls="--"), zorder=5)
+            ax.annotate("", xy=(tx, ty), xytext=(mx_s, my_s - 5.2), arrowprops=dict(arrowstyle="-|>", color="#EA580C", lw=2.2, ls="--"), zorder=5)
 
     for name in names:
         cx, cy = positions[name]
-        ax.add_patch(mpatches.Circle((cx, cy), radius=5.2, facecolor="#0B5ED7", edgecolor="#F97316", lw=2.2, zorder=5))
+        ax.add_patch(mpatches.Circle((cx, cy), radius=5.2, facecolor="#0B5ED7", edgecolor="#EA580C", lw=2.2, zorder=5))
         ax.text(cx, cy, "ORD", ha="center", va="center", fontsize=8.2, fontweight="bold", color="#FFFFFF", zorder=6)
         r2_txt = f" (R²={r2_lookup[name]:.2f})" if name in r2_lookup else ""
         label_y = cy + 7.2 if name in mods else cy - 7.8
